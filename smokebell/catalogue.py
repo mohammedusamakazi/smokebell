@@ -54,7 +54,7 @@ class Check(StrEnum):
     WORK_DONE = "work_done"  # share of items that did not finish on their own
     FINISH_TIME = "finish_time"  # time to finish an item, as a multiple of the healthy time
     TOKENS_PER_ITEM = "tokens_per_item"  # model output per item, as a multiple of the healthy amount
-    FIELDS_CORRECT = "fields_correct"  # share of known values stored wrongly or missing
+    FIELDS_CORRECT = "fields_correct"  # share of documents the app read with a known value wrong or missing
     NEEDLESS_QUERIES = "needless_queries"  # share of notes with the facts where the doctor is asked anyway
     WAITING_FOR_PEOPLE = "waiting_for_people"  # items waiting for a person, as a multiple of healthy
     PROBE_ALERT_LOST = "probe_alert_lost"  # an alert that worked before does not arrive when it should

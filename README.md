@@ -4,8 +4,27 @@
 around an AI service. It causes a known failure in a test copy, checks whether the right alert arrives, drafts the
 missing alert, then causes the failure again to prove the alert works.
 
-> **Status: early development.** The test plan is frozen. Metrics, starter alerts and an alert inbox are written,
-> but have not yet run around the real app, and no failure has been caused, so there are no results. See the [roadmap](#roadmap).
+> **Status: early development.** The first eight failures have been caused in a real app. SmokeBell does not write
+> alerts yet. See the [roadmap](#roadmap).
+
+## First result
+
+DocChase v1.1.0 with a fair set of starter alerts, before SmokeBell has written anything:
+
+| | |
+|---|---|
+| Failures noticed in time | **5 of 8** |
+| Healthy days without a false alarm | **6 of 6** |
+
+The three it missed:
+
+| Failure | What users would have seen | Why nobody was told |
+|---|---|---|
+| Worker dies halfway through a job | A document stuck for good | The metric rose past 22 minutes, but **no alert watched it** |
+| Digits changed in every answer | Every document needs correcting | **Nothing measured it** |
+| Every document gets the same category | Wrong categories, some filed as they are | **Nothing measured it** |
+
+[Every result, with its CI run and its limits](docs/results.md)
 
 ## The problem
 
@@ -38,8 +57,8 @@ flowchart LR
 3. **A hidden exam.** The AI never sees 40 variations and four further failures.
 4. **Quiet matters too.** An alert that fires on a busy, healthy day is rejected.
 
-It will be tested on two real applications, used exactly as released:
-[DocChase](https://github.com/mohammedusamakazi/docchase) v1.1.0 and
+It is tested on real applications, used exactly as released: first
+[DocChase](https://github.com/mohammedusamakazi/docchase) v1.1.0, later
 [ClaimMend](https://github.com/mohammedusamakazi/claimmend) v0.1.0.
 
 ## Check the test plan
@@ -60,7 +79,7 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 
 | If you have | Read |
 |---|---|
-| 2 minutes | [The failure catalogue](docs/catalogue.md) |
+| 2 minutes | [The results](docs/results.md) and [the failure catalogue](docs/catalogue.md) |
 | 10 minutes | [How we measure](docs/how-we-measure.md) and [the threat model](docs/threat-model.md) |
 | Longer | [The test environment](docs/test-environment.md), [what the two test apps really do](docs/test-apps.md) and [design decisions](docs/adr/README.md) |
 
@@ -69,13 +88,13 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 | Phase | Contents | Status |
 |---|---|---|
 | 0 | Failures, healthy days, time limits, hidden exam, threat model | Done |
-| 1 | [Metrics, starter alerts and an alert inbox](docs/test-environment.md) around DocChase | Written, not yet proven on the running app |
-| 2 | Cause failures and publish the first score | Planned |
+| 1 | [Metrics, starter alerts and an alert inbox](docs/test-environment.md) around DocChase | Done: six healthy days, no false alarm |
+| 2 | Cause failures and publish the [first score](docs/results.md) | Done: 8 of 20 failures |
 | 3 | Draft alerts and prove them | Planned |
 | 4 | Every failure, on both apps | Planned |
 | 5 | Packaging and demo video | Planned |
 
-If the starter alerts in phase 2 already catch almost everything, the problem is smaller than we think, and we will
-say so here.
+We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of eight, so the
+work goes on.
 
 MIT licensed. Built by Mohammed Usama Kazi.

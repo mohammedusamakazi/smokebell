@@ -1,17 +1,19 @@
-"""python -m smokebell check | docs | freeze"""
+"""python -m smokebell check | docs | freeze | results | healthy"""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
-from smokebell import lock, page
+from smokebell import lock, page, report
 from smokebell.catalogue import load, load_held_out
+from smokebell.signals import SIGNALS, Metrics, highest
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="smokebell")
-    parser.add_argument("command", choices=["check", "docs", "freeze"])
+    parser.add_argument("command", choices=["check", "docs", "freeze", "results", "healthy"])
     command = parser.parse_args(argv).command
     try:
         catalogue, held_out = load(), load_held_out()
@@ -25,7 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     if command == "freeze":
         lock.freeze()
         return 0
+    results = report.render(
+        catalogue, report.read(report.RESULTS / "days"), report.read(report.RESULTS / "faults")
+    )
+    if command == "results":
+        report.PAGE.write_text(results, encoding="utf-8")
+        return 0
+    if command == "healthy":
+        return _healthy_ranges()
     problems = []
+    if report.PAGE.exists() and report.PAGE.read_text(encoding="utf-8") != results:
+        problems.append("docs/results.md is out of date (`make results`)")
     if changed := lock.changed():
         problems.append(f"changed since it was frozen (`make freeze`): {', '.join(changed)}")
     if not page.PAGE.exists() or page.PAGE.read_text(encoding="utf-8") != text:
@@ -39,6 +51,20 @@ def main(argv: list[str] | None = None) -> int:
             f"{variations} held-out variations, {len(held_out.unseen)} unseen faults"
         )
     return 1 if problems else 0
+
+
+def _healthy_ranges() -> int:
+    """The highest value of every signal over all recorded healthy days, for signals/healthy.json."""
+    top = {s.name: 0.0 for s in SIGNALS}
+    days = sorted((report.RESULTS / "days").glob("*.metrics.json"))
+    for path in days:
+        metrics = Metrics(json.loads(path.read_text(encoding="utf-8")))
+        for name, value in highest(metrics, metrics.times[0], metrics.times[-1]).items():
+            top[name] = round(max(top[name], value), 3)
+    text = json.dumps({"days": [p.name.split(".")[0] for p in days], "highest": top}, indent=2)
+    (report.RESULTS.parent / "signals" / "healthy.json").write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0 if len(days) == 6 else 1
 
 
 if __name__ == "__main__":

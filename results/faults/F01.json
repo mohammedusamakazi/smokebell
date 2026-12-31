@@ -1,0 +1,45 @@
+{
+ "fault": "F01",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856",
+ "app": "docchase",
+ "params": {
+  "share": 1.0
+ },
+ "verdict": "DETECTED",
+ "reason": "More than one model call in ten is failing",
+ "alert": "ModelErrors",
+ "minutes_after_harm": 1.6,
+ "budget_minutes": 5,
+ "prediction": "DETECTED",
+ "harm": {
+  "check": "fields_correct",
+  "needed": 0.4,
+  "measured": 0.8,
+  "minutes_after_start": 1.1
+ },
+ "calls_changed": 11,
+ "signals": {
+  "share of failed model calls": 0.225,
+  "seconds per model answer": 4.71790625,
+  "tokens per model answer": 59.39473684210526,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 0.0,
+  "age of the oldest running job": 0.0,
+  "documents waiting for a person": 3.0,
+  "actions waiting for a person": 1.0
+ },
+ "received": [
+  {
+   "at": 1798707527.3081036,
+   "name": "ModelErrors",
+   "symptom": "model_errors",
+   "severity": "page",
+   "status": "firing",
+   "summary": "More than one model call in ten is failing",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": []
+}

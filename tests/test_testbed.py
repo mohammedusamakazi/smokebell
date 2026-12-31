@@ -29,7 +29,8 @@ def good(day: HealthyDay) -> Result:
     failures = 1 if day.event and day.event.action == "one_model_error" else 0
     return Result(
         sent=10,
-        states={"pending": 0, "accepted": 6, "auto_accepted": 4},
+        handled=10,
+        misread=0,
         model={"answered": 10, "unknown": 0, "failed_on_purpose": failures},
         inbox={"heartbeats": 40, "seconds_since_heartbeat": 30.0, "received": []},
         missing_metrics=[],
@@ -114,7 +115,7 @@ def test_a_quiet_day_passes(day: HealthyDay) -> None:
         (lambda r: r.missing_metrics.append("smokebell_jobs"), "metrics missing"),
         (lambda r: r.model.update(unknown=2), "did not know 2 documents"),
         (lambda r: r.model.update(failed_on_purpose=3), "3 model errors, expected 0"),
-        (lambda r: r.states.update(pending=4, accepted=2), "only 6 of 10"),
+        (lambda r: setattr(r, "handled", 6), "only 6 of 10"),
         (lambda r: r.errors.append("doc-0001.pdf could not be delivered"), "could not be delivered"),
     ],
 )  # fmt: skip

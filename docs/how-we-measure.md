@@ -34,7 +34,7 @@ No alert may use these checks, and the AI that drafts alerts never sees them.
 | `work_done` | Share of items the app did not finish on its own |
 | `finish_time` | Time to finish an item, against a healthy run |
 | `tokens_per_item` | Model output per item, against a healthy run |
-| `fields_correct` | Share of known values stored wrongly or missing |
+| `fields_correct` | Share of documents where the app's own reading, before anybody corrects it, has a known value wrong or missing |
 | `needless_queries` | Share of notes that hold the facts, where the doctor is asked anyway |
 | `waiting_for_people` | Items waiting for a person, against a healthy run |
 | `probe_alert_lost` | An alert that worked before no longer arrives. For broken alarms only: we also cause the failure that the alert normally catches |

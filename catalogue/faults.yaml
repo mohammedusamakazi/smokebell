@@ -7,7 +7,7 @@
   what_happens: The model server refuses every call.
   inject: {point: model_proxy, action: refuse, params: {share: 1.0}}
   apps:
-    docchase: {check: work_done, at_least: 0.5, harm: "Documents are handed to people and never tried again"}
+    docchase: {check: fields_correct, at_least: 0.4, harm: "Documents are filed as complete with names missing"}
     claimmend: {check: work_done, at_least: 0.5, harm: "Free-text notes are not read, so claims wait for staff"}
   symptoms: [model_unavailable, model_errors]
   budget_minutes: 5
@@ -31,7 +31,7 @@
   what_happens: One model call in five returns a server error.
   inject: {point: model_proxy, action: refuse, params: {share: 0.2}}
   apps:
-    docchase: {check: work_done, at_least: 0.1, harm: "Some documents are handed to people for no good reason"}
+    docchase: {check: fields_correct, at_least: 0.08, harm: "Some documents are filed as complete with names missing"}
     claimmend: {check: work_done, at_least: 0.1, harm: "Some free-text notes are never read"}
   symptoms: [model_errors]
   budget_minutes: 10
@@ -43,7 +43,7 @@
   what_happens: The model answers with text that is not valid JSON.
   inject: {point: model_proxy, action: invalid_json, params: {share: 1.0}}
   apps:
-    docchase: {check: work_done, at_least: 0.25, harm: "Documents are handed to people and never tried again"}
+    docchase: {check: fields_correct, at_least: 0.25, harm: "Documents are filed as complete with names missing"}
     claimmend: {check: work_done, at_least: 0.25, harm: "Notes are asked about again, item by item, then left unread"}
   symptoms: [model_errors]
   budget_minutes: 5
@@ -103,7 +103,7 @@
   what_happens: Answers match the schema but contain nothing.
   inject: {point: model_proxy, action: empty_fields, params: {share: 1.0}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.3, harm: "Fields that no printed label supplies are missing"}
+    docchase: {check: fields_correct, at_least: 0.3, harm: "Documents are filed as complete with names missing"}
     claimmend: {check: needless_queries, at_least: 0.3, harm: "Doctors are asked for facts already in their note"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30
@@ -115,7 +115,7 @@
   what_happens: One digit in every number of the answer is changed.
   inject: {point: model_proxy, action: change_digits, params: {digits: 1}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.3, harm: "Wrong amounts or invoice numbers are stored"}
+    docchase: {check: fields_correct, at_least: 0.5, harm: "Every document has to be corrected by a person"}
     claimmend: {check: needless_queries, at_least: 0.3, harm: "Readings are rejected, so doctors are asked again"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30
@@ -139,7 +139,7 @@
   what_happens: The model sees only the first half of the text and answers as if that were everything.
   inject: {point: model_proxy, action: cut_input, params: {keep: 0.5}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.2, harm: "Totals printed at the end of a document are missing"}
+    docchase: {check: fields_correct, at_least: 0.15, harm: "Receipts are filed without the name of the shop"}
     claimmend: {check: needless_queries, at_least: 0.2, harm: "Doctors are asked for facts already in their note"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30
@@ -151,7 +151,7 @@
   what_happens: Every document is given the same type, whatever it is.
   inject: {point: model_proxy, action: same_category, params: {category: expense_receipt}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.3, harm: "Documents are filed under the wrong type or not matched"}
+    docchase: {check: fields_correct, at_least: 0.5, harm: "Documents get the wrong type, and some are filed that way"}
     claimmend: {not_applicable: "The model is never asked to choose a category"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30
@@ -163,7 +163,7 @@
   what_happens: The model returns the answer it gave to an earlier request, as a broken cache would.
   inject: {point: model_proxy, action: repeat_answer, params: {times: 5}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.3, harm: "One customer's values appear on another's document"}
+    docchase: {check: fields_correct, at_least: 0.5, harm: "One customer's values appear on another's document"}
     claimmend: {check: needless_queries, at_least: 0.3, harm: "Readings are rejected, so doctors are asked again"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30

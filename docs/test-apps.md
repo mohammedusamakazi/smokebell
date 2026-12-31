@@ -7,12 +7,26 @@ pinned in `versions.env`. Later versions may behave differently, and that is fin
 ## What shapes the catalogue
 | | DocChase | ClaimMend |
 |---|---|---|
-| A model call fails | The document usually goes to a person, and the model is **never asked again** | The note stays unread and the claim waits for staff |
+| A model call fails | The document is read from its printed labels alone, and is **often filed as complete with values missing** | The note stays unread and the claim waits for staff |
 | The model never answers | Gives up after 180 seconds | Gives up after 120 seconds |
 | The model server sends a reply in the wrong format | The job crashes, retries four times over 7.5 minutes, then is given up | The same note is read and fails on **every pass** |
 | The worker dies or restarts mid-job | The job stays "running" for ever, so even a routine upgrade can lose one | Recovers alone |
 | The answer is cut off at the token limit | Not checked | Rejected |
 | A quoted value is not in the source | Lowers confidence, so a person reviews it | The value is dropped, so the doctor may be asked again |
+
+## What a dead model does to DocChase
+Measured by running DocChase's own reading code on 80 synthetic documents, with suppliers it already knows:
+
+| Model | Documents with a value wrong or missing | Filed anyway | Sent to a person |
+|---|---|---|---|
+| Healthy | 0% | 0% | 29% |
+| **Down** | **75%** | **75%** | 25% |
+| Answers with empty fields | 75% | 75% | 25% |
+| One digit changed | 100% | 0% | 100% |
+
+DocChase catches wrong numbers well: its checks send all of them to a person. It does not notice a missing name, so
+an outage looks like *less* work for people, not more. The catalogue first assumed that these documents would go to a
+person; this measurement corrected it before any run was scored.
 
 ## Traps for the metrics
 - Neither app exports metrics. SmokeBell reads their databases with a read-only account.

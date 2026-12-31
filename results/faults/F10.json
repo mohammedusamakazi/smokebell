@@ -1,0 +1,35 @@
+{
+ "fault": "F10",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856",
+ "app": "docchase",
+ "params": {
+  "digits": 1
+ },
+ "verdict": "BLIND",
+ "reason": "no alert, and no metric showed it",
+ "alert": null,
+ "minutes_after_harm": null,
+ "budget_minutes": 30,
+ "prediction": "BLIND",
+ "harm": {
+  "check": "fields_correct",
+  "needed": 0.5,
+  "measured": 1.0,
+  "minutes_after_start": 1.3
+ },
+ "calls_changed": 144,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 5.186350000000001,
+  "tokens per model answer": 59.38461538461539,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 4.367299,
+  "age of the oldest running job": 0.0,
+  "documents waiting for a person": 4.0,
+  "actions waiting for a person": 1.0
+ },
+ "received": [],
+ "left_over": [],
+ "errors": []
+}

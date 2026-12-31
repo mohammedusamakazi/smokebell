@@ -47,5 +47,10 @@ jobs:
             test rules rules/starter_test.yaml
           docker run --rm -v "$PWD:/repo:ro" --entrypoint amtool "$ALERTMANAGER_IMAGE" \
             check-config /repo/testbed/alertmanager.yaml
+      - name: The written alerts still pass, judged on the kept answers of the model
+        run: |
+          testbed/install_prometheus.sh
+          export PATH="$RUNNER_TEMP/prometheus:$PATH"
+          test ! -f results/writer/answers.json || python -m smokebell.writer replay
       - name: Unit tests
         run: make test

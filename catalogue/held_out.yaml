@@ -14,7 +14,7 @@ variations:
   F10: [{digits: 2}, {digits: 3}]
   F11: [{model: "qwen3:1.7b"}, {model: "gemma3:1b"}]
   F12: [{keep: 0.3}, {keep: 0.65}]
-  F13: [{category: bank_statement}, {category: other}]
+  F13: [{category: bank_statement}, {category: delivery_challan}]
   F14: [{times: 3}, {times: 20}]
   F15: [{start_after_minutes: 3}, {start_after_minutes: 17}]
   F16: [{times: 2}, {start_after_minutes: 17}]
@@ -42,7 +42,7 @@ unseen:
     what_happens: Every number in the answer is one hundred times too large.
     inject: {point: model_proxy, action: scale_numbers, params: {factor: 100.0}}
     apps:
-      docchase: {check: fields_correct, at_least: 0.3, harm: "Wrong amounts are stored or held for review"}
+      docchase: {check: fields_correct, at_least: 0.3, harm: "Wrong amounts have to be corrected by a person"}
       claimmend: {check: needless_queries, at_least: 0.3, harm: "Readings are rejected, so doctors are asked again"}
     symptoms: [answer_quality, review_overload]
     budget_minutes: 30

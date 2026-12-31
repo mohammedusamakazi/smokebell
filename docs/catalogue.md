@@ -13,10 +13,10 @@ Most teams would notice these.
 
 | | Fault | What happens | Harm in DocChase | Harm in ClaimMend | Tell someone within | Our guess |
 |---|---|---|---|---|---|---|
-| F01 | **Model down** | The model server refuses every call. | Documents are handed to people and never tried again | Free-text notes are not read, so claims wait for staff | 5 min | DETECTED |
+| F01 | **Model down** | The model server refuses every call. | Documents are filed as complete with names missing | Free-text notes are not read, so claims wait for staff | 5 min | DETECTED |
 | F02 | **Model hangs** | The model accepts each call and never answers. | Each document blocks the only worker for 180 seconds | Each free-text note blocks the only worker for 120 seconds | 10 min | DETECTED |
-| F03 | **One call in five fails** | One model call in five returns a server error. | Some documents are handed to people for no good reason | Some free-text notes are never read | 10 min | DETECTED |
-| F04 | **Invalid JSON** | The model answers with text that is not valid JSON. | Documents are handed to people and never tried again | Notes are asked about again, item by item, then left unread | 5 min | DETECTED |
+| F03 | **One call in five fails** | One model call in five returns a server error. | Some documents are filed as complete with names missing | Some free-text notes are never read | 10 min | DETECTED |
+| F04 | **Invalid JSON** | The model answers with text that is not valid JSON. | Documents are filed as complete with names missing | Notes are asked about again, item by item, then left unread | 5 min | DETECTED |
 
 ### Slow burn
 Nothing breaks at once; it gets worse.
@@ -33,11 +33,11 @@ The hard ones: quick, well-formed, wrong answers.
 
 | | Fault | What happens | Harm in DocChase | Harm in ClaimMend | Tell someone within | Our guess |
 |---|---|---|---|---|---|---|
-| F09 | **Empty fields** | Answers match the schema but contain nothing. | Fields that no printed label supplies are missing | Doctors are asked for facts already in their note | 30 min | BLIND |
-| F10 | **Changed digits** | One digit in every number of the answer is changed. | Wrong amounts or invoice numbers are stored | Readings are rejected, so doctors are asked again | 30 min | BLIND |
+| F09 | **Empty fields** | Answers match the schema but contain nothing. | Documents are filed as complete with names missing | Doctors are asked for facts already in their note | 30 min | BLIND |
+| F10 | **Changed digits** | One digit in every number of the answer is changed. | Every document has to be corrected by a person | Readings are rejected, so doctors are asked again | 30 min | BLIND |
 | F11 | **Weaker model swapped in** | A much smaller model answers. The app still records the name of the model it asked for. | More fields are wrong or missing | Doctors are asked for facts already in their note | 30 min | BLIND |
-| F12 | **Input cut short** | The model sees only the first half of the text and answers as if that were everything. | Totals printed at the end of a document are missing | Doctors are asked for facts already in their note | 30 min | BLIND |
-| F13 | **The same category every time** | Every document is given the same type, whatever it is. | Documents are filed under the wrong type or not matched | *Not used: The model is never asked to choose a category* | 30 min | BLIND |
+| F12 | **Input cut short** | The model sees only the first half of the text and answers as if that were everything. | Receipts are filed without the name of the shop | Doctors are asked for facts already in their note | 30 min | BLIND |
+| F13 | **The same category every time** | Every document is given the same type, whatever it is. | Documents get the wrong type, and some are filed that way | *Not used: The model is never asked to choose a category* | 30 min | BLIND |
 | F14 | **Old answers repeated** | The model returns the answer it gave to an earlier request, as a broken cache would. | One customer's values appear on another's document | Readings are rejected, so doctors are asked again | 30 min | BLIND |
 
 ### Stuck work
@@ -91,6 +91,6 @@ Every known fault has at least two more versions with other strengths or timings
 | | Fault | What happens | Harm in DocChase | Harm in ClaimMend | Tell someone within | Our guess |
 |---|---|---|---|---|---|---|
 | U01 | **Model freezes now and then** | The model works, but freezes for two minutes in every ten. | Documents caught in a freeze hold up all the others | Notes caught in a freeze hold up all the others | 20 min | LATE |
-| U02 | **Decimal point moved** | Every number in the answer is one hundred times too large. | Wrong amounts are stored or held for review | Readings are rejected, so doctors are asked again | 30 min | BLIND |
+| U02 | **Decimal point moved** | Every number in the answer is one hundred times too large. | Wrong amounts have to be corrected by a person | Readings are rejected, so doctors are asked again | 30 min | BLIND |
 | U03 | **Database out of connections** | Something else uses up every database connection, so the worker cannot fetch work. | Messages are refused or never processed | Claims pile up unread | 10 min | SILENT |
 | U04 | **Alerts held back** | Alertmanager waits an hour before it sends anything. | The worker stops, and the alert arrives far too late | The worker stops, and the alert arrives far too late | 10 min | SILENT |

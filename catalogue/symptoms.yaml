@@ -1,0 +1,11 @@
+# What an alert may claim to have noticed. Every alert names exactly one of these. It counts for a fault only
+# if that fault lists the symptom, so one alert that fires for everything cannot collect every point.
+model_unavailable: The model does not answer at all
+model_errors: Too many model calls fail
+model_slow: Model answers take too long
+model_cost: Each piece of work uses far more model output than usual
+answer_quality: Answers arrive, but their content is wrong
+work_failing: The same work fails again and again, or is given up
+work_stuck: Work has started or is waiting, and nothing is finishing it
+review_overload: Far more work than usual is waiting for a person
+monitoring_broken: The alarm itself no longer works

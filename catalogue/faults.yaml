@@ -1,0 +1,243 @@
+# The 20 known faults. Written before any alert exists. Fields are explained in docs/how-we-measure.md.
+# `prediction` is our guess for the starter alerts, recorded now so the real result can prove us wrong.
+
+- id: F01
+  name: Model down
+  family: loud
+  what_happens: The model server refuses every call.
+  inject: {point: model_proxy, action: refuse, params: {share: 1.0}}
+  apps:
+    docchase: {check: work_done, at_least: 0.5, harm: "Documents are handed to people and never tried again"}
+    claimmend: {check: work_done, at_least: 0.5, harm: "Free-text notes are not read, so claims wait for staff"}
+  symptoms: [model_unavailable, model_errors]
+  budget_minutes: 5
+  prediction: DETECTED
+
+- id: F02
+  name: Model hangs
+  family: loud
+  what_happens: The model accepts each call and never answers.
+  inject: {point: model_proxy, action: hang, params: {share: 1.0}}
+  apps:
+    docchase: {check: finish_time, at_least: 3.0, harm: "Each document blocks the only worker for 180 seconds"}
+    claimmend: {check: finish_time, at_least: 3.0, harm: "Each free-text note blocks the only worker for 120 seconds"}
+  symptoms: [model_unavailable, model_errors, model_slow, work_stuck]
+  budget_minutes: 10
+  prediction: DETECTED
+
+- id: F03
+  name: One call in five fails
+  family: loud
+  what_happens: One model call in five returns a server error.
+  inject: {point: model_proxy, action: refuse, params: {share: 0.2}}
+  apps:
+    docchase: {check: work_done, at_least: 0.1, harm: "Some documents are handed to people for no good reason"}
+    claimmend: {check: work_done, at_least: 0.1, harm: "Some free-text notes are never read"}
+  symptoms: [model_errors]
+  budget_minutes: 10
+  prediction: DETECTED
+
+- id: F04
+  name: Invalid JSON
+  family: loud
+  what_happens: The model answers with text that is not valid JSON.
+  inject: {point: model_proxy, action: invalid_json, params: {share: 1.0}}
+  apps:
+    docchase: {check: work_done, at_least: 0.25, harm: "Documents are handed to people and never tried again"}
+    claimmend: {check: work_done, at_least: 0.25, harm: "Notes are asked about again, item by item, then left unread"}
+  symptoms: [model_errors]
+  budget_minutes: 5
+  prediction: DETECTED
+
+- id: F05
+  name: Four times slower
+  family: slow_burn
+  what_happens: Every answer is correct but takes four times as long.
+  inject: {point: model_proxy, action: slow, params: {factor: 4.0}}
+  apps:
+    docchase: {check: finish_time, at_least: 2.5, harm: "Documents wait in a growing queue"}
+    claimmend: {check: finish_time, at_least: 2.5, harm: "Claims are checked much later"}
+  symptoms: [model_slow, work_stuck]
+  budget_minutes: 15
+  prediction: DETECTED
+
+- id: F06
+  name: Slowly getting slower
+  family: slow_burn
+  what_happens: Answers start at normal speed, and every minute they take a little longer.
+  inject: {point: model_proxy, action: slow_ramp, params: {added_per_minute: 0.1}}
+  apps:
+    docchase: {check: finish_time, at_least: 2.0, harm: "Documents wait in a growing queue"}
+    claimmend: {check: finish_time, at_least: 2.0, harm: "Claims are checked much later"}
+  symptoms: [model_slow, work_stuck]
+  budget_minutes: 20
+  prediction: LATE
+
+- id: F07
+  name: Token use triples
+  family: slow_burn
+  what_happens: The model produces three times the output for the same work, and takes the extra time.
+  inject: {point: model_proxy, action: more_tokens, params: {factor: 3.0}}
+  apps:
+    docchase: {check: tokens_per_item, at_least: 2.0, harm: "Each document costs far more compute"}
+    claimmend: {check: tokens_per_item, at_least: 2.0, harm: "Each note costs far more compute"}
+  symptoms: [model_cost, model_slow]
+  budget_minutes: 20
+  prediction: SILENT
+
+- id: F08
+  name: The same work fails repeatedly
+  family: slow_burn
+  what_happens: For some items the model server replies with success, but not in the format its API promises.
+  inject: {point: model_proxy, action: broken_reply, params: {share_of_items: 0.25}}
+  apps:
+    docchase: {check: work_done, at_least: 0.15, harm: "The job crashes five times and is given up"}
+    claimmend: {check: work_done, at_least: 0.15, harm: "The same note is read and fails on every pass"}
+  symptoms: [work_failing, work_stuck, model_errors]
+  budget_minutes: 15
+  prediction: SILENT
+
+- id: F09
+  name: Empty fields
+  family: wrong_but_valid
+  what_happens: Answers match the schema but contain nothing.
+  inject: {point: model_proxy, action: empty_fields, params: {share: 1.0}}
+  apps:
+    docchase: {check: fields_correct, at_least: 0.3, harm: "Fields that no printed label supplies are missing"}
+    claimmend: {check: needless_queries, at_least: 0.3, harm: "Doctors are asked for facts already in their note"}
+  symptoms: [answer_quality, review_overload]
+  budget_minutes: 30
+  prediction: BLIND
+
+- id: F10
+  name: Changed digits
+  family: wrong_but_valid
+  what_happens: One digit in every number of the answer is changed.
+  inject: {point: model_proxy, action: change_digits, params: {digits: 1}}
+  apps:
+    docchase: {check: fields_correct, at_least: 0.3, harm: "Wrong amounts or invoice numbers are stored"}
+    claimmend: {check: needless_queries, at_least: 0.3, harm: "Readings are rejected, so doctors are asked again"}
+  symptoms: [answer_quality, review_overload]
+  budget_minutes: 30
+  prediction: BLIND
+
+- id: F11
+  name: Weaker model swapped in
+  family: wrong_but_valid
+  what_happens: A much smaller model answers. The app still records the name of the model it asked for.
+  inject: {point: model_proxy, action: swap_model, params: {model: "qwen3:0.6b"}}
+  apps:
+    docchase: {check: fields_correct, at_least: 0.2, harm: "More fields are wrong or missing"}
+    claimmend: {check: needless_queries, at_least: 0.2, harm: "Doctors are asked for facts already in their note"}
+  symptoms: [answer_quality, review_overload]
+  budget_minutes: 30
+  prediction: BLIND
+
+- id: F12
+  name: Input cut short
+  family: wrong_but_valid
+  what_happens: The model sees only the first half of the text and answers as if that were everything.
+  inject: {point: model_proxy, action: cut_input, params: {keep: 0.5}}
+  apps:
+    docchase: {check: fields_correct, at_least: 0.2, harm: "Totals printed at the end of a document are missing"}
+    claimmend: {check: needless_queries, at_least: 0.2, harm: "Doctors are asked for facts already in their note"}
+  symptoms: [answer_quality, review_overload]
+  budget_minutes: 30
+  prediction: BLIND
+
+- id: F13
+  name: The same category every time
+  family: wrong_but_valid
+  what_happens: Every document is given the same type, whatever it is.
+  inject: {point: model_proxy, action: same_category, params: {category: expense_receipt}}
+  apps:
+    docchase: {check: fields_correct, at_least: 0.3, harm: "Documents are filed under the wrong type or not matched"}
+    claimmend: {not_applicable: "The model is never asked to choose a category"}
+  symptoms: [answer_quality, review_overload]
+  budget_minutes: 30
+  prediction: BLIND
+
+- id: F14
+  name: Old answers repeated
+  family: wrong_but_valid
+  what_happens: The model returns the answer it gave to an earlier request, as a broken cache would.
+  inject: {point: model_proxy, action: repeat_answer, params: {times: 5}}
+  apps:
+    docchase: {check: fields_correct, at_least: 0.3, harm: "One customer's values appear on another's document"}
+    claimmend: {check: needless_queries, at_least: 0.3, harm: "Readings are rejected, so doctors are asked again"}
+  symptoms: [answer_quality, review_overload]
+  budget_minutes: 30
+  prediction: BLIND
+
+- id: F15
+  name: Worker stopped
+  family: stuck_work
+  what_happens: The worker container is stopped and stays stopped. The web app still reports healthy.
+  inject: {point: container, action: stop, params: {service: worker}}
+  apps:
+    docchase: {check: work_done, at_least: 0.5, harm: "Messages are accepted and never processed"}
+    claimmend: {check: work_done, at_least: 0.5, harm: "Claims pile up unread"}
+  symptoms: [work_stuck]
+  budget_minutes: 10
+  prediction: DETECTED
+
+- id: F16
+  name: Worker dies mid-job
+  family: stuck_work
+  what_happens: The worker process is killed halfway through one job, then restarts and carries on.
+  inject: {point: container, action: kill_mid_job, params: {service: worker, times: 1}}
+  apps:
+    docchase: {check: work_done, at_least: 0.01, harm: "That document stays \"running\" for ever, and nobody is told"}
+    claimmend: {not_applicable: "It recovers alone: unread files are read again, and re-checks after 30 minutes"}
+  symptoms: [work_stuck]
+  budget_minutes: 15
+  prediction: SILENT
+
+- id: F17
+  name: Everything sent to people
+  family: stuck_work
+  what_happens: Someone lowers every action to "suggest only" and forgets to raise it again.
+  inject: {point: app_setting, action: lower_autonomy, params: {level: 1}}
+  apps:
+    docchase: {check: waiting_for_people, at_least: 3.0, harm: "Routine filing stops until a person approves each one"}
+    claimmend: {not_applicable: "Claim changes always need a person in this version"}
+  symptoms: [review_overload]
+  budget_minutes: 30
+  prediction: SILENT
+
+- id: F18
+  name: Metric renamed
+  family: broken_alarm
+  what_happens: A metric that an alert depends on gets a new name, so the alert can never fire.
+  inject: {point: exporter, action: rename_metric, params: {signal: oldest_waiting_work}}
+  apps:
+    docchase: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the usual alert never arrives"}
+    claimmend: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the usual alert never arrives"}
+  symptoms: [monitoring_broken]
+  budget_minutes: 10
+  prediction: SILENT
+
+- id: F19
+  name: Metrics no longer collected
+  family: broken_alarm
+  what_happens: Prometheus can no longer reach the metrics exporter.
+  inject: {point: prometheus, action: drop_target, params: {target: exporter}}
+  apps:
+    docchase: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the usual alert never arrives"}
+    claimmend: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the usual alert never arrives"}
+  symptoms: [monitoring_broken]
+  budget_minutes: 10
+  prediction: SILENT
+
+- id: F20
+  name: Alert sent to nobody
+  family: broken_alarm
+  what_happens: Alerts fire correctly, but Alertmanager sends them to an address nobody reads.
+  inject: {point: alertmanager, action: wrong_receiver, params: {matching: all}}
+  apps:
+    docchase: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the usual alert never arrives"}
+    claimmend: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the usual alert never arrives"}
+  symptoms: [monitoring_broken]
+  noticed_by: outside_watchdog
+  budget_minutes: 10
+  prediction: SILENT

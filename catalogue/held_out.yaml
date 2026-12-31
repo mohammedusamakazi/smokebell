@@ -1,0 +1,72 @@
+# The exam. The rule writer must never receive this file: see docs/adr/0003.
+
+# The same 20 faults at other strengths. An alert that only fits the version it was written for fails here.
+variations:
+  F01: [{share: 0.9}, {share: 0.7}]
+  F02: [{share: 0.8}, {share: 0.5}]
+  F03: [{share: 0.3}, {share: 0.15}]
+  F04: [{share: 0.7}, {share: 0.4}]
+  F05: [{factor: 3.0}, {factor: 6.0}]
+  F06: [{added_per_minute: 0.07}, {added_per_minute: 0.2}]
+  F07: [{factor: 2.5}, {factor: 5.0}]
+  F08: [{share_of_items: 0.2}, {share_of_items: 0.6}]
+  F09: [{share: 0.8}, {share: 0.5}]
+  F10: [{digits: 2}, {digits: 3}]
+  F11: [{model: "qwen3:1.7b"}, {model: "gemma3:1b"}]
+  F12: [{keep: 0.3}, {keep: 0.65}]
+  F13: [{category: bank_statement}, {category: other}]
+  F14: [{times: 3}, {times: 20}]
+  F15: [{start_after_minutes: 3}, {start_after_minutes: 17}]
+  F16: [{times: 2}, {start_after_minutes: 17}]
+  F17: [{start_after_minutes: 3}, {start_after_minutes: 17}]
+  F18: [{signal: failed_model_calls}, {signal: model_answer_time}]
+  F19: [{start_after_minutes: 3}, {start_after_minutes: 17}]
+  F20: [{matching: model_alerts}, {matching: work_alerts}]
+
+# Four faults the rule writer is never told about. Results are published, not used as a pass mark.
+unseen:
+  - id: U01
+    name: Model freezes now and then
+    family: slow_burn
+    what_happens: The model works, but freezes for two minutes in every ten.
+    inject: {point: model_proxy, action: freeze, params: {freeze_minutes: 2, every_minutes: 10}}
+    apps:
+      docchase: {check: finish_time, at_least: 2.0, harm: "Documents caught in a freeze hold up all the others"}
+      claimmend: {check: finish_time, at_least: 2.0, harm: "Notes caught in a freeze hold up all the others"}
+    symptoms: [model_slow, model_errors, model_unavailable, work_stuck]
+    budget_minutes: 20
+    prediction: LATE
+  - id: U02
+    name: Decimal point moved
+    family: wrong_but_valid
+    what_happens: Every number in the answer is one hundred times too large.
+    inject: {point: model_proxy, action: scale_numbers, params: {factor: 100.0}}
+    apps:
+      docchase: {check: fields_correct, at_least: 0.3, harm: "Wrong amounts are stored or held for review"}
+      claimmend: {check: needless_queries, at_least: 0.3, harm: "Readings are rejected, so doctors are asked again"}
+    symptoms: [answer_quality, review_overload]
+    budget_minutes: 30
+    prediction: BLIND
+  - id: U03
+    name: Database out of connections
+    family: stuck_work
+    what_happens: Something else uses up every database connection, so the worker cannot fetch work.
+    inject: {point: database, action: use_up_connections, params: {share: 1.0}}
+    apps:
+      docchase: {check: work_done, at_least: 0.5, harm: "Messages are refused or never processed"}
+      claimmend: {check: work_done, at_least: 0.5, harm: "Claims pile up unread"}
+    symptoms: [work_stuck, work_failing, monitoring_broken]
+    budget_minutes: 10
+    prediction: SILENT
+  - id: U04
+    name: Alerts held back
+    family: broken_alarm
+    what_happens: Alertmanager waits an hour before it sends anything.
+    inject: {point: alertmanager, action: delay, params: {minutes: 60}}
+    apps:
+      docchase: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the alert arrives far too late"}
+      claimmend: {check: probe_alert_lost, at_least: 1.0, harm: "The worker stops, and the alert arrives far too late"}
+    symptoms: [monitoring_broken]
+    noticed_by: outside_watchdog
+    budget_minutes: 10
+    prediction: SILENT

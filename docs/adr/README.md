@@ -1,0 +1,8 @@
+# Design decisions
+
+| # | Decision |
+|---|---|
+| [0001](0001-failures-before-alerts.md) | Failures are written before alerts |
+| [0002](0002-code-decides.md) | Code decides whether an alert works |
+| [0003](0003-a-hidden-exam.md) | The AI never sees the exam |
+| [0004](0004-a-watchdog-outside.md) | A broken alarm needs a watchdog outside it |

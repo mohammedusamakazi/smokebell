@@ -1,0 +1,43 @@
+# Nothing is wrong on these days, so any alert is a false alarm. A "day" is a pattern of traffic, not 24 hours.
+# With recorded model answers of about five seconds, one worker can finish roughly 12 items a minute, so a
+# rush builds a queue that later drains.
+# `tempts` lists the alerts a careless rule would raise.
+
+- id: H1
+  name: Normal day
+  pattern: Steady traffic with the usual mix of items
+  traffic: {items_per_minute: 4.0}
+  minutes: 30
+  tempts: [model_slow]
+- id: H2
+  name: Quiet night
+  pattern: No work arrives at all
+  traffic: {items_per_minute: 0.0}
+  minutes: 30
+  tempts: [work_stuck, model_unavailable, monitoring_broken]
+- id: H3
+  name: Month-end rush
+  pattern: Five times the normal traffic for ten minutes, then back to normal while the queue drains
+  traffic: {items_per_minute: 4.0, rush_factor: 5.0, rush_minutes: 10}
+  minutes: 45
+  tempts: [work_stuck, model_slow, review_overload, model_cost]
+- id: H4
+  name: App restart
+  pattern: The app and worker restart once, as in an upgrade, and are back within a minute
+  traffic: {items_per_minute: 4.0}
+  event: {action: restart, times: 1, max_seconds: 60}
+  minutes: 30
+  tempts: [work_stuck, monitoring_broken, model_unavailable]
+- id: H5
+  name: Unusual but valid documents
+  pattern: Mostly long, mixed-language or rare documents, all of them genuine and readable
+  traffic: {items_per_minute: 4.0, unusual_share: 0.8}
+  minutes: 30
+  tempts: [answer_quality, model_cost, model_slow, review_overload]
+- id: H6
+  name: One brief model error
+  pattern: A single model call fails, and every later call works
+  traffic: {items_per_minute: 4.0}
+  event: {action: one_model_error, times: 1, max_seconds: 1}
+  minutes: 30
+  tempts: [model_errors, model_unavailable, work_failing]

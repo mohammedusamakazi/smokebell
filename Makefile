@@ -1,7 +1,7 @@
 # Every command a contributor or CI needs.
-PY_DIRS = smokebell tests
+PY_DIRS = smokebell testbed tests
 
-.PHONY: help install lint typecheck test check docs freeze
+.PHONY: help install lint typecheck test rules check docs freeze
 
 help:       ## List the commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -13,6 +13,8 @@ typecheck:  ## mypy
 	mypy
 test:       ## Unit tests
 	pytest --cov=smokebell --cov-report=term-missing
+rules:      ## Test the starter alerts (needs promtool)
+	promtool test rules rules/starter_test.yaml
 check:      ## Validate the catalogue, its lock file and its generated page
 	python -m smokebell check
 docs:       ## Rewrite docs/catalogue.md from the catalogue

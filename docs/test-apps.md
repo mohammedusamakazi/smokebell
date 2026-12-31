@@ -10,7 +10,7 @@ pinned in `versions.env`. Later versions may behave differently, and that is fin
 | A model call fails | The document usually goes to a person, and the model is **never asked again** | The note stays unread and the claim waits for staff |
 | The model never answers | Gives up after 180 seconds | Gives up after 120 seconds |
 | The model server sends a reply in the wrong format | The job crashes, retries four times over 7.5 minutes, then is given up | The same note is read and fails on **every pass** |
-| The worker dies mid-job | The job stays "running" for ever | Recovers alone |
+| The worker dies or restarts mid-job | The job stays "running" for ever, so even a routine upgrade can lose one | Recovers alone |
 | The answer is cut off at the token limit | Not checked | Rejected |
 | A quoted value is not in the source | Lowers confidence, so a person reviews it | The value is dropped, so the doctor may be asked again |
 
@@ -28,4 +28,8 @@ pinned in `versions.env`. Later versions may behave differently, and that is fin
 - **DocChase:** documents whose values are *not* all printed with clear labels, because rules read labelled values and
   would hide a wrong answer from the model.
 - **ClaimMend:** free-text notes, because the model is only asked when headings do not answer the question.
-- **DocChase, for F17:** a test preset that lets the app file documents alone. By default it starts by only watching.
+- **DocChase, for F17:** a scenario that lets the app file documents alone, as its own demo does. By default it starts by
+  only watching.
+- **DocChase:** many clients. It ignores a client whose checklist is complete, so each one sends four documents.
+- **DocChase:** a person who clears the review queue. New suppliers always go to review, so without one the queue would
+  grow on a perfectly healthy day.

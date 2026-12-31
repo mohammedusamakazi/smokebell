@@ -13,8 +13,12 @@ addopts = "-q"
 
 [tool.mypy]
 python_version = "3.12"
-packages = ["smokebell"]
+packages = ["smokebell", "testbed"]
 plugins = ["pydantic.mypy"]
 check_untyped_defs = true
 disallow_untyped_defs = true
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = "evals.*"  # part of DocChase, present only inside its own image
+ignore_missing_imports = true

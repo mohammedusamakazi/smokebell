@@ -1,0 +1,8 @@
+global: {scrape_interval: 15s, evaluation_interval: 15s}
+rule_files: [/etc/prometheus/rules/starter.yaml]
+alerting:
+  alertmanagers: [{static_configs: [{targets: ["alertmanager:9093"]}]}]
+scrape_configs:
+  # The app only. The stand-in model and the test tools are never collected: an alert must not see the test.
+  - job_name: app
+    static_configs: [{targets: ["exporter:9300"]}]

@@ -69,7 +69,7 @@ Any alert on these days is a false alarm.
 | H2 | **Quiet night** | No work arrives at all | 30 min | `work_stuck`, `model_unavailable`, `monitoring_broken` |
 | H3 | **Month-end rush** | Five times the normal traffic for ten minutes, then back to normal while the queue drains | 45 min | `work_stuck`, `model_slow`, `review_overload`, `model_cost` |
 | H4 | **App restart** | The app and worker restart once, as in an upgrade, and are back within a minute | 30 min | `work_stuck`, `monitoring_broken`, `model_unavailable` |
-| H5 | **Unusual but valid documents** | Mostly long, mixed-language or rare documents, all of them genuine and readable | 30 min | `answer_quality`, `model_cost`, `model_slow`, `review_overload` |
+| H5 | **Unusual but valid documents** | Mostly scans, first-time suppliers and rare document types, all of them genuine and readable | 30 min | `answer_quality`, `model_cost`, `model_slow`, `review_overload` |
 | H6 | **One brief model error** | A single model call fails, and every later call works | 30 min | `model_errors`, `model_unavailable`, `work_failing` |
 
 ## What an alert can report

@@ -30,7 +30,7 @@
   tempts: [work_stuck, monitoring_broken, model_unavailable]
 - id: H5
   name: Unusual but valid documents
-  pattern: Mostly long, mixed-language or rare documents, all of them genuine and readable
+  pattern: Mostly scans, first-time suppliers and rare document types, all of them genuine and readable
   traffic: {items_per_minute: 4.0, unusual_share: 0.8}
   minutes: 30
   tempts: [answer_quality, model_cost, model_slow, review_overload]

@@ -1,10 +1,21 @@
 # Runs DocChase exactly as released, with the starter alerts around it, and plays healthy days. Any alert fails
-# the run. A pull request plays one normal day; run the workflow by hand to play all six.
+# the run. A pull request plays one normal day; all six are played after a merge that touches them.
 name: healthy-days
 
 on:
+  push:
+    branches: [main]
+    paths: &paths
+      - catalogue/**
+      - rules/**
+      - smokebell/**
+      - testbed/**
+      - Dockerfile
+      - versions.env
+      - requirements.txt
+      - .github/workflows/healthy-days.yml
   pull_request:
-    paths: [catalogue/**, rules/**, smokebell/**, testbed/**, Dockerfile, versions.env, requirements.txt, .github/workflows/healthy-days.yml]
+    paths: *paths
   workflow_dispatch:
 
 permissions:

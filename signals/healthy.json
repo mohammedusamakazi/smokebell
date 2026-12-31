@@ -1,0 +1,21 @@
+{
+  "days": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+  ],
+  "highest": {
+    "share of failed model calls": 0.025,
+    "seconds per model answer": 5.26,
+    "tokens per model answer": 73.5,
+    "jobs given up": 0.0,
+    "jobs tried again": 0.0,
+    "age of the oldest waiting job": 446.498,
+    "age of the oldest running job": 0.0,
+    "documents waiting for a person": 11.0,
+    "actions waiting for a person": 5.0
+  }
+}

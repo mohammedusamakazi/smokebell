@@ -1,0 +1,41 @@
+# Added on top of DocChase's own Compose file, which is used unchanged. The only thing replaced is the model
+# server: same address, same API, scripted answers. Started by testbed/up.sh.
+x-smokebell: &smokebell
+  image: smokebell:test
+  restart: "no"
+
+services:
+  ollama:
+    <<: *smokebell
+    volumes: !override ["${SMOKEBELL_WORK:?}:/work:ro"]
+    command: ["python", "-m", "testbed.standin_model"]
+    ports: ["127.0.0.1:11434:11434"]
+
+  exporter:
+    <<: *smokebell
+    profiles: [monitoring]
+    command: ["python", "-m", "smokebell.exporter"]
+    environment:
+      SMOKEBELL_DATABASE_URL: postgresql://smokebell_reader:test-only@postgres:5432/docchase
+      SMOKEBELL_HEALTH_URL: http://app:8000/health
+
+  inbox:
+    <<: *smokebell
+    profiles: [monitoring]
+    command: ["python", "-m", "smokebell.inbox"]
+    ports: ["127.0.0.1:9400:9400"]
+
+  prometheus:
+    image: ${PROMETHEUS_IMAGE}
+    profiles: [monitoring]
+    volumes:
+      - ${SMOKEBELL_DIR:?}/testbed/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ${SMOKEBELL_DIR:?}/rules:/etc/prometheus/rules:ro
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [exporter, alertmanager]
+
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE}
+    profiles: [monitoring]
+    volumes: ["${SMOKEBELL_DIR:?}/testbed/alertmanager.yaml:/etc/alertmanager/alertmanager.yml:ro"]
+    depends_on: [inbox]

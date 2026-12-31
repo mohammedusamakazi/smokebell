@@ -1,0 +1,62 @@
+# Run with `promtool test rules rules/starter_test.yaml`. Each alert fires for its own problem and stays quiet
+# just below the line. Whether the lines are in the right place is what the live runs find out.
+rule_files: [starter.yaml]
+evaluation_interval: 15s
+tests:
+  - name: healthy numbers raise nothing but the heartbeat
+    interval: 1m
+    input_series:
+      - {series: 'smokebell_app_up', values: '1x30'}
+      - {series: 'up{job="app"}', values: '1x30'}
+      - {series: 'smokebell_model_calls_total{outcome="ok"}', values: '0+4x30'}
+      - {series: 'smokebell_model_calls_total{outcome="error"}', values: '0x10 1x20'}
+      - {series: 'gen_ai_client_operation_duration_seconds_sum', values: '0+20x30'}
+      - {series: 'gen_ai_client_operation_duration_seconds_count', values: '0+4x30'}
+      - {series: 'smokebell_oldest_waiting_job_seconds', values: '0+16x30'}
+      - {series: 'smokebell_jobs{status="failed"}', values: '0x30'}
+    alert_rule_test:
+      - {eval_time: 15m, alertname: ModelErrors}
+      - {eval_time: 30m, alertname: AppDown}
+      - {eval_time: 30m, alertname: ModelSlow}
+      - {eval_time: 30m, alertname: WorkWaiting}
+      - {eval_time: 30m, alertname: JobsFailed}
+      - {eval_time: 30m, alertname: MetricsMissing}
+      - eval_time: 30m
+        alertname: Heartbeat
+        exp_alerts:
+          - exp_labels: {severity: none, symptom: monitoring_broken}
+            exp_annotations:
+              summary: Always firing. The inbox raises the alarm when this stops
+              first_check: Nothing to do while it arrives
+  - name: a quiet night with no calls is not an error
+    interval: 1m
+    input_series:
+      - {series: 'smokebell_model_calls_total{outcome="ok"}', values: '40x30'}
+      - {series: 'smokebell_model_calls_total{outcome="error"}', values: '0x30'}
+      - {series: 'gen_ai_client_operation_duration_seconds_sum', values: '200x30'}
+      - {series: 'gen_ai_client_operation_duration_seconds_count', values: '40x30'}
+    promql_expr_test:
+      - expr: count(ALERTS{alertname!="Heartbeat"}) or vector(0)
+        eval_time: 30m
+        exp_samples: [{value: 0}]
+  - name: every problem raises its own alert
+    interval: 1m
+    input_series:
+      - {series: 'smokebell_app_up', values: '1x10 0x20'}
+      - {series: 'up{job="app"}', values: '1x10 0x20'}
+      - {series: 'smokebell_model_calls_total{outcome="ok"}', values: '0+4x10 40+3x20'}
+      - {series: 'smokebell_model_calls_total{outcome="error"}', values: '0x10 0+1x20'}
+      - {series: 'gen_ai_client_operation_duration_seconds_sum', values: '0+20x10 200+80x20'}
+      - {series: 'gen_ai_client_operation_duration_seconds_count', values: '0+4x30'}
+      - {series: 'smokebell_oldest_waiting_job_seconds', values: '0x10 0+60x20'}
+      - {series: 'smokebell_jobs{status="failed"}', values: '0x20 1x10'}
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing", alertname!="Heartbeat"})
+        eval_time: 28m
+        exp_samples:
+          - {labels: '{alertname="AppDown"}', value: 1}
+          - {labels: '{alertname="JobsFailed"}', value: 1}
+          - {labels: '{alertname="MetricsMissing"}', value: 1}
+          - {labels: '{alertname="ModelErrors"}', value: 1}
+          - {labels: '{alertname="ModelSlow"}', value: 1}
+          - {labels: '{alertname="WorkWaiting"}', value: 1}

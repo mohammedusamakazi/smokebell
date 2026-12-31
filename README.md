@@ -4,8 +4,8 @@
 around an AI service. It causes a known failure in a test copy, checks whether the right alert arrives, drafts the
 missing alert, then causes the failure again to prove the alert works.
 
-> **Status: early development.** Only the test plan exists: which failures to cause, what counts as harm, and how
-> soon somebody must be told. Nothing has been run yet, so there are no results. See the [roadmap](#roadmap).
+> **Status: early development.** The test plan is frozen. Metrics, starter alerts and an alert inbox are written,
+> but have not yet run around the real app, and no failure has been caused, so there are no results. See the [roadmap](#roadmap).
 
 ## The problem
 
@@ -62,14 +62,14 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 |---|---|
 | 2 minutes | [The failure catalogue](docs/catalogue.md) |
 | 10 minutes | [How we measure](docs/how-we-measure.md) and [the threat model](docs/threat-model.md) |
-| Longer | [What the two test apps really do](docs/test-apps.md) and [design decisions](docs/adr/README.md) |
+| Longer | [The test environment](docs/test-environment.md), [what the two test apps really do](docs/test-apps.md) and [design decisions](docs/adr/README.md) |
 
 ## Roadmap
 
 | Phase | Contents | Status |
 |---|---|---|
 | 0 | Failures, healthy days, time limits, hidden exam, threat model | Done |
-| 1 | Metrics, starter alerts and an alert inbox around DocChase | Next |
+| 1 | [Metrics, starter alerts and an alert inbox](docs/test-environment.md) around DocChase | Written, not yet proven on the running app |
 | 2 | Cause failures and publish the first score | Planned |
 | 3 | Draft alerts and prove them | Planned |
 | 4 | Every failure, on both apps | Planned |

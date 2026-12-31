@@ -1,0 +1,17 @@
+route:
+  receiver: inbox
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['alertname="Heartbeat"']
+      receiver: heartbeat
+      group_wait: 0s
+      group_interval: 30s
+      repeat_interval: 1m
+receivers:
+  - name: inbox
+    webhook_configs: [{url: "http://inbox:9400/alerts", send_resolved: true}]
+  - name: heartbeat
+    webhook_configs: [{url: "http://inbox:9400/alerts", send_resolved: false}]

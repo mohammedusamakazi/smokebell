@@ -1,0 +1,68 @@
+# The starter alerts: what a sensible engineer would write for downtime, errors, latency and backlog without
+# having seen SmokeBell's results. They are the baseline that later alerts must beat, so they may be changed only
+# to stop a false alarm on a healthy day, never to catch a fault.
+groups:
+  - name: starter
+    rules:
+      - alert: AppDown
+        expr: smokebell_app_up == 0
+        for: 2m
+        labels: {severity: page, symptom: work_stuck}
+        annotations:
+          summary: The app has not answered its health check for 2 minutes
+          first_check: Is the app container running, and can it reach its database?
+
+      - alert: ModelErrors
+        # At least three failures, so that one brief error on a quiet day does not wake anybody.
+        expr: |
+          sum(increase(smokebell_model_calls_total{outcome="error"}[5m])) >= 3
+          and
+          sum(increase(smokebell_model_calls_total{outcome="error"}[5m]))
+            / sum(increase(smokebell_model_calls_total[5m])) > 0.1
+        for: 1m
+        labels: {severity: page, symptom: model_errors}
+        annotations:
+          summary: More than one model call in ten is failing
+          first_check: Does the model server answer, and what does it reply?
+
+      - alert: ModelSlow
+        expr: |
+          sum(rate(gen_ai_client_operation_duration_seconds_sum[10m]))
+            / sum(rate(gen_ai_client_operation_duration_seconds_count[10m])) > 15
+        for: 5m
+        labels: {severity: ticket, symptom: model_slow}
+        annotations:
+          summary: Model answers take more than 15 seconds on average, three times the usual
+          first_check: Is the model server short of memory or CPU, or serving somebody else?
+
+      - alert: WorkWaiting
+        expr: smokebell_oldest_waiting_job_seconds > 480
+        for: 1m
+        labels: {severity: page, symptom: work_stuck}
+        annotations:
+          summary: Work has waited more than 8 minutes for a worker
+          first_check: Is the worker running, and is it finishing jobs?
+
+      - alert: JobsFailed
+        expr: delta(smokebell_jobs{status="failed"}[15m]) > 0
+        labels: {severity: ticket, symptom: work_failing}
+        annotations:
+          summary: The app gave up on at least one job
+          first_check: What do the failed jobs have in common?
+
+      - alert: MetricsMissing
+        expr: up{job="app"} == 0
+        for: 2m
+        labels: {severity: page, symptom: monitoring_broken}
+        annotations:
+          summary: Metrics cannot be collected, so the other alerts are blind
+          first_check: Is the exporter running, and can it read the database?
+
+  - name: heartbeat
+    rules:
+      - alert: Heartbeat
+        expr: vector(1)
+        labels: {severity: none, symptom: monitoring_broken}
+        annotations:
+          summary: Always firing. The inbox raises the alarm when this stops
+          first_check: Nothing to do while it arrives

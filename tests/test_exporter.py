@@ -1,0 +1,146 @@
+"""The metrics are right, on a database with DocChase v1.1.0's own columns (tests/docchase_tables.sql)."""
+
+from __future__ import annotations
+
+import http.client
+import os
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+from pathlib import Path
+
+import psycopg
+import pytest
+from prometheus_client import CollectorRegistry, generate_latest, start_http_server
+
+from smokebell.exporter import DocChaseCollector, database
+
+URL = os.environ.get("SMOKEBELL_TEST_DATABASE_URL", "")
+pytestmark = pytest.mark.skipif(not URL, reason="needs SMOKEBELL_TEST_DATABASE_URL (PostgreSQL)")
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def owner() -> Iterator[psycopg.Connection]:
+    with psycopg.connect(URL, autocommit=True) as connection:
+        connection.execute("DROP SCHEMA public CASCADE")
+        connection.execute("CREATE SCHEMA public")
+        connection.execute("GRANT USAGE ON SCHEMA public TO PUBLIC")
+        connection.execute("DROP ROLE IF EXISTS smokebell_reader")
+        connection.execute((ROOT / "tests/docchase_tables.sql").read_bytes())
+        connection.execute((ROOT / "testbed/reader.sql").read_bytes())
+        yield connection
+
+
+@pytest.fixture
+def reader_url(owner: psycopg.Connection) -> str:
+    info = owner.info
+    return f"postgresql://smokebell_reader:test-only@{info.host}:{info.port}/{info.dbname}"
+
+
+class Clock:
+    now = 100.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def scrape(collector: DocChaseCollector) -> dict[str, float]:
+    registry = CollectorRegistry()
+    registry.register(collector)
+    lines = generate_latest(registry).decode().splitlines()
+    return {k: float(v) for k, v in (line.rsplit(" ", 1) for line in lines if not line.startswith("#"))}
+
+
+def test_an_empty_database_gives_zeros_not_gaps(reader_url: str) -> None:
+    found = scrape(DocChaseCollector(database(reader_url), lambda: False))
+    assert found["smokebell_app_up"] == 0
+    assert found['smokebell_jobs{status="failed"}'] == 0
+    assert found['smokebell_documents{status="needs_review"}'] == 0
+    assert found["smokebell_oldest_waiting_job_seconds"] == 0
+    assert found["smokebell_job_retries_total"] == 0
+
+
+def test_model_calls(owner: psycopg.Connection, reader_url: str) -> None:
+    owner.execute(
+        "INSERT INTO model_calls "
+        "(purpose, provider, model, prompt_sha256, input_tokens, cost_usd, ok, latency_ms, output_tokens) "
+        "VALUES ('extract','ollama','m','x',9,0,true,4000,100), "
+        "('extract','ollama','m','x',9,0,true,30000,2000), ('extract','ollama','m','x',9,0,false,0,0)"
+    )
+    found = scrape(DocChaseCollector(database(reader_url), lambda: True))
+    labels = 'gen_ai_operation_name="extract",gen_ai_request_model="m"'
+    seconds = "gen_ai_client_operation_duration_seconds"
+    assert found[f"{seconds}_count{{{labels}}}"] == 2, "the failed call, stored as 0 ms, is left out"
+    assert found[f"{seconds}_sum{{{labels}}}"] == 34
+    assert found[f'{seconds}_bucket{{{labels},le="5.0"}}'] == 1
+    assert found[f'{seconds}_bucket{{{labels},le="40.0"}}'] == 2
+    assert found[f'gen_ai_client_token_usage_bucket{{{labels},le="256.0"}}'] == 1
+    assert found[f"gen_ai_client_token_usage_sum{{{labels}}}"] == 2100
+    assert found[f'smokebell_model_calls_total{{{labels},outcome="error"}}'] == 1
+    assert found[f'smokebell_model_calls_total{{{labels},outcome="ok"}}'] == 2
+
+
+def test_waiting_work_ignores_jobs_that_are_not_due(owner: psycopg.Connection, reader_url: str) -> None:
+    owner.execute(
+        "INSERT INTO jobs (kind, payload, status, attempts, run_at) VALUES "
+        "('inbound','{}','queued',0, now() - interval '9 minutes'), "
+        "('inbound','{}','queued',3, now() + interval '1 hour'), "
+        "('inbound','{}','done',1, now() - interval '5 hours'), "
+        "('inbound','{}','failed',5, now() - interval '5 hours')"
+    )
+    found = scrape(DocChaseCollector(database(reader_url), lambda: True))
+    assert found["smokebell_oldest_waiting_job_seconds"] == pytest.approx(540, abs=5)
+    assert found["smokebell_job_retries_total"] == 2 + 0 + 4
+    assert found['smokebell_jobs{status="queued"}'] == 2
+
+
+def test_a_stuck_job_gets_older_and_a_new_attempt_starts_again(
+    owner: psycopg.Connection, reader_url: str
+) -> None:
+    owner.execute(
+        "INSERT INTO jobs (kind, payload, status, attempts, run_at) "
+        "VALUES ('inbound','{}','running',1, now())"
+    )
+    collector = DocChaseCollector(database(reader_url), lambda: True, clock := Clock())
+    assert scrape(collector)["smokebell_oldest_running_job_seconds"] == 0
+    clock.now += 700
+    assert scrape(collector)["smokebell_oldest_running_job_seconds"] == 700
+    owner.execute("UPDATE jobs SET attempts = 2")
+    assert scrape(collector)["smokebell_oldest_running_job_seconds"] == 0
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "SELECT error FROM model_calls",
+        "SELECT payload FROM jobs",
+        "SELECT last_error FROM jobs",
+        "SELECT fields FROM documents",
+        "SELECT filename FROM documents",
+        "SELECT payload FROM proposals",
+        "SELECT * FROM messages",
+        "INSERT INTO jobs (kind, payload, status, attempts, run_at) VALUES ('x','{}','queued',0,now())",
+    ],
+)
+def test_the_exporter_account_cannot_read_content_or_write(reader_url: str, query: str) -> None:
+    with pytest.raises((psycopg.errors.InsufficientPrivilege, psycopg.errors.ReadOnlySqlTransaction)):
+        database(reader_url)(query)
+
+
+def test_an_unreadable_database_fails_the_scrape_instead_of_showing_old_numbers() -> None:
+    broken = DocChaseCollector(database("postgresql://smokebell_reader@127.0.0.1:1/none"), lambda: True)
+    with pytest.raises(psycopg.OperationalError):
+        scrape(broken)
+
+
+def test_the_metrics_page_itself_fails_when_the_database_is_gone() -> None:
+    """Prometheus only sets `up` to 0 if the page fails; a page with some metrics missing would look fine."""
+    registry = CollectorRegistry()
+    registry.register(DocChaseCollector(database("postgresql://x@127.0.0.1:1/none"), lambda: True))
+    server, _ = start_http_server(0, addr="127.0.0.1", registry=registry)
+    try:
+        with pytest.raises((urllib.error.HTTPError, http.client.HTTPException, ConnectionError)):
+            urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/metrics", timeout=5)
+    finally:
+        server.shutdown()

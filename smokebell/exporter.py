@@ -1,0 +1,181 @@
+"""Metrics for an app that has none, read from its database with a read-only account.
+
+The account can read statuses, counts and times, and no column that holds content (testbed/reader.sql).
+If the database cannot be read the scrape fails, so Prometheus shows `up == 0` instead of old numbers.
+
+Model metrics follow the OpenTelemetry generative AI names, which are still changing; this file is the only
+place that knows them.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+import urllib.request
+from collections.abc import Callable, Iterable, Iterator
+from typing import Any
+
+import psycopg
+from prometheus_client import CollectorRegistry, start_http_server
+from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily, HistogramMetricFamily, Metric
+from prometheus_client.registry import Collector
+
+SECONDS = (1, 2.5, 5, 10, 20, 40, 80, 160, 320)
+TOKENS = (64, 256, 1024, 4096, 16384)
+
+Row = tuple[Any, ...]
+Query = Callable[[str], list[Row]]
+
+
+def _buckets(column: str, limits: tuple[float, ...]) -> str:
+    return ", ".join(f"count(*) FILTER (WHERE {column} <= {limit})" for limit in limits)
+
+
+# Failed calls are left out of the timings: DocChase stores 0 ms for them, so an outage would look fast.
+CALLS_OK = f"""
+    SELECT purpose, model, count(*), sum(latency_ms) / 1000.0, sum(output_tokens),
+           {_buckets("latency_ms / 1000.0", SECONDS)}, {_buckets("output_tokens", TOKENS)}
+    FROM model_calls WHERE ok GROUP BY purpose, model ORDER BY purpose, model"""
+CALLS = "SELECT purpose, model, ok, count(*) FROM model_calls GROUP BY 1, 2, 3 ORDER BY 1, 2, 3"
+JOBS = "SELECT status, count(*), coalesce(sum(greatest(attempts - 1, 0)), 0) FROM jobs GROUP BY status"
+WAITING = """
+    SELECT coalesce(max(extract(epoch FROM now() - run_at)), 0)
+    FROM jobs WHERE status = 'queued' AND run_at <= now()"""
+RUNNING = "SELECT id, attempts FROM jobs WHERE status = 'running'"
+DOCUMENTS = "SELECT status, count(*) FROM documents GROUP BY status"
+PROPOSALS = "SELECT action_type, count(*) FROM proposals WHERE status = 'pending' GROUP BY action_type"
+
+JOB_STATUSES = ("queued", "running", "done", "failed")
+DOCUMENT_STATUSES = (
+    "pending",
+    "auto_accepted",
+    "needs_review",
+    "accepted",
+    "rejected",
+    "duplicate",
+    "unreadable",
+)
+
+
+class DocChaseCollector(Collector):
+    def __init__(
+        self, query: Query, app_is_up: Callable[[], bool], clock: Callable[[], float] = time.monotonic
+    ) -> None:
+        self._query = query
+        self._app_is_up = app_is_up
+        self._clock = clock
+        self._running_since: dict[tuple[int, int], float] = {}
+
+    def describe(self) -> Iterable[Metric]:
+        return []  # otherwise registering would already need the database
+
+    def collect(self) -> Iterator[Metric]:
+        up = GaugeMetricFamily("smokebell_app_up", "1 if the app answers its health check")
+        up.add_metric([], float(self._app_is_up()))
+        yield up
+        yield from self._model()
+        yield from self._work()
+
+    def _model(self) -> Iterator[Metric]:
+        labels = ["gen_ai_operation_name", "gen_ai_request_model"]
+        duration = HistogramMetricFamily(
+            "gen_ai_client_operation_duration_seconds", "Time of successful model calls", labels=labels
+        )
+        tokens = HistogramMetricFamily(
+            "gen_ai_client_token_usage", "Output tokens of successful model calls", labels=labels
+        )
+        for purpose, model, count, seconds, used, *counts in self._query(CALLS_OK):
+            by_time, by_tokens = counts[: len(SECONDS)], counts[len(SECONDS) :]
+            duration.add_metric(
+                [purpose, model], _cumulative(SECONDS, by_time, count), sum_value=float(seconds)
+            )
+            tokens.add_metric([purpose, model], _cumulative(TOKENS, by_tokens, count), sum_value=float(used))
+        yield duration
+        yield tokens
+        calls = CounterMetricFamily(
+            "smokebell_model_calls", "Model calls by outcome", labels=[*labels, "outcome"]
+        )
+        for purpose, model, ok, count in self._query(CALLS):
+            calls.add_metric([purpose, model, "ok" if ok else "error"], count)
+        yield calls
+
+    def _work(self) -> Iterator[Metric]:
+        rows = {status: (count, retries) for status, count, retries in self._query(JOBS)}
+        jobs = GaugeMetricFamily("smokebell_jobs", "Jobs by status", labels=["status"])
+        for status in JOB_STATUSES:  # always present, so a missing series means broken, not zero
+            jobs.add_metric([status], rows.get(status, (0, 0))[0])
+        yield jobs
+        yield CounterMetricFamily(
+            "smokebell_job_retries",
+            "Times a job was tried again",
+            value=float(sum(retries for _, retries in rows.values())),
+        )
+        yield GaugeMetricFamily(
+            "smokebell_oldest_waiting_job_seconds",
+            "How long the oldest due job has waited for a worker",
+            value=float(self._query(WAITING)[0][0]),
+        )
+        yield GaugeMetricFamily(
+            "smokebell_oldest_running_job_seconds",
+            "How long the oldest running job has been seen running",
+            value=self._oldest_running(),
+        )
+        documents = GaugeMetricFamily("smokebell_documents", "Documents by status", labels=["status"])
+        found = {status: count for status, count in self._query(DOCUMENTS)}
+        for status in DOCUMENT_STATUSES:
+            documents.add_metric([status], found.get(status, 0))
+        yield documents
+        waiting = GaugeMetricFamily(
+            "smokebell_approvals_waiting", "Actions waiting for a person", labels=["action"]
+        )
+        for action, count in self._query(PROPOSALS):
+            waiting.add_metric([action], count)
+        yield waiting
+
+    def _oldest_running(self) -> float:
+        """DocChase does not store when a job started, so remember when it was first seen running."""
+        now = self._clock()
+        seen = {(job, attempt) for job, attempt in self._query(RUNNING)}
+        self._running_since = {key: self._running_since.get(key, now) for key in seen}
+        return max((now - since for since in self._running_since.values()), default=0.0)
+
+
+def _cumulative(limits: tuple[float, ...], counts: list[int], total: int) -> list[tuple[str, float]]:
+    return [
+        *((str(float(le)), float(n)) for le, n in zip(limits, counts, strict=True)),
+        ("+Inf", float(total)),
+    ]
+
+
+def database(url: str) -> Query:
+    def query(sql: str) -> list[Row]:
+        with psycopg.connect(url, connect_timeout=5, options="-c statement_timeout=5000") as connection:
+            return connection.execute(sql.encode()).fetchall()
+
+    return query
+
+
+def health_check(url: str) -> Callable[[], bool]:
+    def is_up() -> bool:
+        try:
+            with urllib.request.urlopen(url, timeout=3) as response:
+                return bool(response.status == 200)
+        except OSError:
+            return False
+
+    return is_up
+
+
+def main() -> None:
+    registry = CollectorRegistry()
+    registry.register(
+        DocChaseCollector(
+            database(os.environ["SMOKEBELL_DATABASE_URL"]), health_check(os.environ["SMOKEBELL_HEALTH_URL"])
+        )
+    )
+    _, thread = start_http_server(9300, registry=registry)
+    thread.join()
+
+
+if __name__ == "__main__":
+    main()

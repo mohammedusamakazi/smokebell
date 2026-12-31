@@ -1,7 +1,7 @@
 # Threat model
 
-SmokeBell breaks things on purpose, so its first duty is to break only the right thing. Nothing below is built yet; the
-last column says which phase builds it.
+SmokeBell breaks things on purpose, so its first duty is to break only the right thing. The last
+column says which phase builds each answer; phases 0 to 2 are built.
 
 ## What we protect
 Any system that is not our test copy, the honesty of the published results, private data, and the model budget.
@@ -14,9 +14,9 @@ Any system that is not our test copy, the honesty of the published results, priv
 | **Ourselves** | We want good numbers, so the exam is frozen before there is anything to score |
 
 ## Threats
-| # | Threat | Planned answer | Phase |
+| # | Threat | Answer | Phase |
 |---|---|---|---|
-| T1 | A fault reaches a real system | The runner starts only if it finds a marker that our test environment sets, and only targets containers it created | 2 |
+| T1 | A fault reaches a real system | The runner starts only if it finds a marker that our test environment sets, and only targets containers it created. Until then it reaches only `localhost` and its own Compose project | 3 |
 | T2 | A fault is left running | Every fault has a time limit, and clean-up is checked after each run | 2 |
 | T3 | The fault proxy ends up in a normal installation | It exists only in the test Compose file | 2 |
 | T4 | An alert is written to fit one test | 40 hidden variations and four unseen faults | 0 (written), 3 (used) |

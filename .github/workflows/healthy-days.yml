@@ -1,38 +1,24 @@
-# Runs DocChase exactly as released, with the starter alerts around it, and plays healthy days. Any alert fails
-# the run. A pull request plays one normal day; all six are played after a merge that touches them.
+# Runs DocChase exactly as released, with the starter alerts around it, and plays all six healthy days. Any alert
+# fails the run. About five hours of machine time, so it starts only by hand or with the label `run-days`.
 name: healthy-days
 
 on:
-  push:
-    branches: [main]
-    paths: &paths
-      - catalogue/**
-      - rules/**
-      - smokebell/**
-      - testbed/**
-      - Dockerfile
-      - versions.env
-      - requirements.txt
-      - .github/workflows/healthy-days.yml
   pull_request:
-    paths: *paths
+    types: [labeled]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: healthy-days-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   day:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-days'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        day: ${{ fromJSON(github.event_name == 'pull_request' && '["H1"]' || '["H1","H2","H3","H4","H5","H6"]') }}
+        day: [H1, H2, H3, H4, H5, H6]
     steps:
       - uses: actions/checkout@v6
       - name: Read versions

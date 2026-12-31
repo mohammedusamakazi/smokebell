@@ -8,7 +8,7 @@ flowchart LR
   classDef core fill:#121A2B,stroke:#121A2B,color:#F6F5F1
   classDef key fill:#0E7C6B,stroke:#0E7C6B,color:#F6F5F1
   T["Synthetic documents<br/>and a stand-in reviewer"]:::ext --> A["DocChase<br/>unchanged"]:::ext
-  A --> M["Stand-in model<br/>correct answers"]:::ext
+  A --> X["Fault proxy"]:::key --> M["Stand-in model<br/>correct answers"]:::ext
   A -- "database, read-only" --> E["Exporter"]:::core
   E --> P["Prometheus<br/>starter alerts"]:::core --> AM["Alertmanager"]:::core --> I["Alert inbox<br/>and watchdog"]:::key
 ```
@@ -18,6 +18,9 @@ flowchart LR
 | Exporter | Turns database rows into metrics. Its account can read statuses, counts and times; the database refuses it any content | `smokebell/exporter.py`, `testbed/reader.sql` |
 | Starter alerts | Seven rules for downtime, errors, latency and backlog, including the heartbeat. The baseline that later alerts must beat | `rules/starter.yaml` |
 | Inbox | Records what a person would have received, and when. Raises the alarm if the heartbeat stops | `smokebell/inbox.py` |
+| Fault proxy | Breaks the conversation between app and model on command | `testbed/fault_proxy.py` |
+| Fault runner | Causes one failure, confirms harm, waits for the alert, cleans up | `testbed/run_fault.py` |
+| Harm checks and scorer | Decide from facts and times what a run showed | `smokebell/harm.py`, `smokebell/score.py` |
 | Stand-in model | Gives the right answer to every known document after about 5 seconds, and an error to any other | `testbed/standin_model.py` |
 | Day runner | Sends the traffic, reviews what waits for a person, and judges the day | `testbed/run_day.py` |
 
@@ -28,6 +31,18 @@ handled, every metric was present, the model knew every document, and the heartb
 ## Rules for the starter alerts
 They may change only to stop a false alarm on a healthy day. Changing them to catch a fault would make the baseline
 look better, and the comparison meaningless.
+
+## Causing a failure
+A small proxy stands where DocChase expects its model. It passes everything through until it is told to break something,
+and stops by itself after a time limit. Other failures stop a container or change the monitoring.
+
+One run goes: ten healthy minutes, the failure, the first confirmed harm, then the wait for the right alert. The failure
+is always removed again, and the run fails if anything of it is left. [Results](results.md) are published as they come out,
+including the missed ones.
+
+## Running it
+The long runs need Docker and are meant for CI. Add the label `run-days` or `run-faults` to a pull request, or start the
+workflow by hand. A change to the alerts, the exporter or the test environment needs both before it is merged.
 
 ## Limits
 - The stand-in model is always right, so healthy days say nothing about how accurate a real model is.

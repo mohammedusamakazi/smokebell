@@ -1,0 +1,764 @@
+{
+ "model": "qwen3:8b",
+ "with_loop": {
+  "F16": [
+   {
+    "seed": 1,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, potentially stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and its status to determine if it's stuck or just taking longer than usual."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 600,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, potentially stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and its status to determine if it's stuck or just taking longer than usual."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 600,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, potentially stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and its status to determine if it's stuck or just taking longer than usual."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for too long and may be stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and verify if it is still active or if there is an error preventing it from completing."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for too long and may be stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and verify if it is still active or if there is an error preventing it from completing."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_jobs",
+       "label_value": "running",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an extended period and may be stuck. Investigate the job status and worker availability.",
+       "first_check": "Check the oldest running job and verify if it is still active or if there is an error preventing it from completing."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 10,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and its associated document to see if it's stuck or encountering an error."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 10,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and its associated document to see if it's stuck or encountering an error."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_jobs",
+       "label_value": "running",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and its associated document to see if it's stuck or encountering an error."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for more than 20 minutes, indicating it may be stuck or unresponsive.",
+       "first_check": "Check the oldest running job's status and logs to identify if it's stuck or experiencing issues."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for more than 20 minutes, indicating it may be stuck or unresponsive.",
+       "first_check": "Check the oldest running job's status and logs to identify if it's stuck or experiencing issues."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_jobs",
+       "label_value": "running",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for more than 15 minutes without completing, indicating it may be stuck or unresponsive.",
+       "first_check": "Check the oldest running job's status and logs to identify if it's stuck or experiencing issues."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and check if it is still active or if there are any errors."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1200,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and check if it is still active or if there are any errors."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_jobs",
+       "label_value": "running",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+       "first_check": "Look at the oldest running job and check if it is still active or if there are any errors."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed"
+     }
+    ]
+   }
+  ]
+ },
+ "one_attempt": [
+  {
+   "seed": 101,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "outcome:error",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 5,
+      "for_minutes": 2,
+      "symptom": "model_unavailable",
+      "name": "ModelUnreachable",
+      "summary": "The model is not responding to calls; check if it's down or unreachable.",
+      "first_check": "Verify model service status and connectivity."
+     },
+     "invalid": "Value error, smokebell_model_calls_total has no label value 'outcome:error'; use ['ok', 'error']",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 0.8,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output tokens are significantly higher than average, indicating potential cost issues.",
+      "first_check": "Review token usage patterns and check for unnecessary model calls."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+     ],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 0.6,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ReviewOverload",
+      "summary": "A high volume of approvals is waiting for manual review, risking delays.",
+      "first_check": "Assess the approval backlog and consider increasing review capacity."
+     },
+     "invalid": "Value error, smokebell_approvals_waiting is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 300,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsStuckWaiting",
+      "summary": "The oldest waiting job has been waiting for over 5 minutes, indicating a potential worker bottleneck.",
+      "first_check": "Check worker availability and job queue status."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H3"
+     ],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_jobs",
+      "label_value": "status:failed",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 3,
+      "for_minutes": 2,
+      "symptom": "work_failing",
+      "name": "JobsFailingRepeatedly",
+      "summary": "Multiple jobs are failing consecutively; investigate job failures and retry logic.",
+      "first_check": "Check job logs and error messages for recurring issues."
+     },
+     "invalid": "Value error, smokebell_jobs has no label value 'status:failed'; use ['queued', 'running', 'done', 'failed']",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 2,
+   "invalid_alerts": 3
+  },
+  {
+   "seed": 102,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "outcome:error",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 5,
+      "for_minutes": 2,
+      "symptom": "model_errors",
+      "name": "ModelErrorsRecent",
+      "summary": "Recent model calls have failed more than expected. Check if the model is experiencing temporary issues.",
+      "first_check": "Verify if the model is down or if there are configuration issues."
+     },
+     "invalid": "Value error, smokebell_model_calls_total has no label value 'outcome:error'; use ['ok', 'error']",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_operation_duration_seconds",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 15,
+      "for_minutes": 2,
+      "symptom": "model_slow",
+      "name": "ModelSlowRecent",
+      "summary": "Recent model responses are taking longer than average. Investigate for performance issues.",
+      "first_check": "Check if the model is overloaded or if there are latency problems."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "review_overload",
+      "name": "ReviewOverloadRecent",
+      "summary": "A significant increase in pending approvals. Review processes may be overwhelmed.",
+      "first_check": "Check if there are too many documents requiring manual review."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 200,
+      "for_minutes": 2,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Recent model answers are using more output tokens than usual. This may indicate inefficiency or incorrect prompts.",
+      "first_check": "Review the prompts and ensure they are optimized for the model."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 8,
+      "for_minutes": 0,
+      "symptom": "work_stuck",
+      "name": "WorkStuckWaiting",
+      "summary": "The oldest waiting job has been waiting for more than 8 minutes. Workers are not processing jobs efficiently.",
+      "first_check": "Check if the worker pool is under-resourced or if there are scheduling issues."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H3"
+     ],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 1,
+   "invalid_alerts": 1
+  },
+  {
+   "seed": 103,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "outcome:error",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 5,
+      "for_minutes": 2,
+      "symptom": "model_unavailable",
+      "name": "ModelUnresponsive",
+      "summary": "The model is not responding to requests. Check if the model is offline or unreachable.",
+      "first_check": "Verify the model service status and network connectivity."
+     },
+     "invalid": "Value error, smokebell_model_calls_total has no label value 'outcome:error'; use ['ok', 'error']",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents",
+      "label_value": "status:needs_review",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ReviewOverload",
+      "summary": "A high volume of documents is waiting for review. This could indicate a bottleneck in the review process.",
+      "first_check": "Check the number of pending reviews and the review team's capacity."
+     },
+     "invalid": "Value error, smokebell_documents is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 10,
+      "for_minutes": 3,
+      "symptom": "work_stuck",
+      "name": "JobsStuckWaiting",
+      "summary": "Jobs are waiting for workers longer than expected. This could indicate a resource bottleneck.",
+      "first_check": "Check the number of queued jobs and the worker availability."
+     },
+     "invalid": "Value error, smokebell_oldest_waiting_job_seconds is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_job_retries_total",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 10,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "work_failing",
+      "name": "JobRetriesExceeded",
+      "summary": "Jobs are being retried frequently. This may indicate a persistent failure in processing.",
+      "first_check": "Review the job logs to identify the root cause of the failures."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 200,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "HighTokenUsage",
+      "summary": "Model output token usage is significantly higher than usual. This may indicate inefficient or unnecessary usage.",
+      "first_check": "Review the token usage patterns and optimize the prompts or model parameters."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 3
+  },
+  {
+   "seed": 104,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "outcome:error",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "model_unavailable",
+      "name": "ModelUnresponsive",
+      "summary": "The model is not responding to calls. Check if the model service is down or unreachable.",
+      "first_check": "Verify the model service status and network connectivity."
+     },
+     "invalid": "Value error, smokebell_model_calls_total has no label value 'outcome:error'; use ['ok', 'error']",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents",
+      "label_value": "status:needs_review",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ReviewOverload",
+      "summary": "A high number of documents are waiting for review. This could indicate a bottleneck in the review process.",
+      "first_check": "Check the number of pending reviews and the capacity of the review team."
+     },
+     "invalid": "Value error, smokebell_documents is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 500,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output token usage is unusually high, which may indicate inefficient or excessive usage.",
+      "first_check": "Review recent model calls and analyze if any can be optimized."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 1200,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsStuckWaiting",
+      "summary": "Jobs have been waiting for a worker for an extended period. This could indicate resource constraints or scheduling issues.",
+      "first_check": "Check the job queue and worker availability."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_job_retries_total",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 10,
+      "above": 5,
+      "for_minutes": 5,
+      "symptom": "work_failing",
+      "name": "JobRetriesHigh",
+      "summary": "Jobs are being retried frequently, which could indicate persistent failures or instability in the processing pipeline.",
+      "first_check": "Investigate the cause of job failures and ensure job configurations are correct."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 2
+  },
+  {
+   "seed": 105,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "outcome:error",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 5,
+      "for_minutes": 2,
+      "symptom": "model_errors",
+      "name": "ModelErrorsRecent",
+      "summary": "Recent model calls have started failing frequently. Check if the model is unhealthy or there's an API issue.",
+      "first_check": "Verify model health and API connectivity."
+     },
+     "invalid": "Value error, smokebell_model_calls_total has no label value 'outcome:error'; use ['ok', 'error']",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 0.8,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output usage is significantly higher than usual. This may indicate inefficient prompts or excessive usage.",
+      "first_check": "Review recent prompts and model output for unnecessary token usage."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+     ],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 0.7,
+      "for_minutes": 10,
+      "symptom": "review_overload",
+      "name": "ReviewOverload",
+      "summary": "A high volume of work is waiting for human approval. This could lead to delays in processing.",
+      "first_check": "Check the number of pending approvals and workload distribution."
+     },
+     "invalid": "Value error, smokebell_approvals_waiting is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "Jobs are waiting too long for workers. This may indicate resource constraints or job scheduling issues.",
+      "first_check": "Investigate job queue and worker availability."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H3"
+     ],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents",
+      "label_value": "status:needs_review",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 0.3,
+      "for_minutes": 10,
+      "symptom": "review_overload",
+      "name": "NeedsReviewSpikes",
+      "summary": "A spike in documents needing review may indicate an increase in workload or quality issues.",
+      "first_check": "Check the volume and quality of documents requiring review."
+     },
+     "invalid": "Value error, smokebell_documents is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 2,
+   "invalid_alerts": 3
+  }
+ ]
+}

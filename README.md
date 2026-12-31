@@ -4,12 +4,12 @@
 around an AI service. It causes a known failure in a test copy, checks whether the right alert arrives, drafts the
 missing alert, then causes the failure again to prove the alert works.
 
-> **Status: early development.** The first eight failures have been caused in a real app. SmokeBell does not write
-> alerts yet. See the [roadmap](#roadmap).
+> **Status: early development.** SmokeBell has broken a real app in eight ways, found three failures that nobody was
+> told about, and proved a new alert for one of them. See the [roadmap](#roadmap).
 
-## First result
+## Results
 
-DocChase v1.1.0 with a fair set of starter alerts, before SmokeBell has written anything:
+DocChase v1.1.0 with a fair set of starter alerts, before SmokeBell wrote anything:
 
 | | |
 |---|---|
@@ -24,7 +24,19 @@ The three it missed:
 | Digits changed in every answer | Every document needs correcting | **Nothing measured it** |
 | Every document gets the same category | Wrong categories, some filed as they are | **Nothing measured it** |
 
-[Every result, with its CI run and its limits](docs/results.md)
+**Then it closed the first gap.** A free, open model wrote an alert for the dead worker, and SmokeBell killed the worker
+again to test it:
+
+| | |
+|---|---|
+| The same failure again | Noticed after **12 minutes** (limit 15) |
+| Two versions the model never saw | Both noticed, after **12 and 13 minutes** |
+| Six healthy days with the new alert | **No false alarm** |
+
+The model's first drafts all failed. It passed once recorded runs told it what its numbers would have seen. The other
+two failures need a new metric first, which is phase 4.
+
+[Every result, with its CI run and its limits](docs/results.md) · [How the alert was written](docs/written-alert.md)
 
 ## The problem
 
@@ -79,7 +91,7 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 
 | If you have | Read |
 |---|---|
-| 2 minutes | [The results](docs/results.md) and [the failure catalogue](docs/catalogue.md) |
+| 2 minutes | [The results](docs/results.md), [the written alert](docs/written-alert.md) and [the failure catalogue](docs/catalogue.md) |
 | 10 minutes | [How we measure](docs/how-we-measure.md) and [the threat model](docs/threat-model.md) |
 | Longer | [The test environment](docs/test-environment.md), [what the two test apps really do](docs/test-apps.md) and [design decisions](docs/adr/README.md) |
 
@@ -90,8 +102,8 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 | 0 | Failures, healthy days, time limits, hidden exam, threat model | Done |
 | 1 | [Metrics, starter alerts and an alert inbox](docs/test-environment.md) around DocChase | Done: six healthy days, no false alarm |
 | 2 | Cause failures and publish the [first score](docs/results.md) | Done: 8 of 20 failures |
-| 3 | Draft alerts and prove them | Planned |
-| 4 | Every failure, on both apps | Planned |
+| 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for one failure |
+| 4 | New metrics for wrong answers, and every failure on both apps | Planned |
 | 5 | Packaging and demo video | Planned |
 
 We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of eight, so the

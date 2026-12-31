@@ -40,9 +40,29 @@ One run goes: ten healthy minutes, the failure, the first confirmed harm, then t
 is always removed again, and the run fails if anything of it is left. [Results](results.md) are published as they come out,
 including the missed ones.
 
+## Writing the missing alert
+For a failure that a metric showed but no alert noticed, `smokebell/writer.py` asks an open model for one:
+
+1. **It is told** the metrics, the existing alerts, what people noticed, and the highest value of every metric on healthy
+   days and during the failure. It is not told which failure we caused, or how.
+2. **It fills in fixed fields.** Code checks them and writes the query ([decision 0005](adr/0005-fixed-fields-and-an-open-model.md)).
+3. **Recorded runs judge it** in a real Prometheus within seconds. It must fire in time and stay quiet on every healthy day.
+4. **If it fails, it is told why** and tries again, three times at most.
+5. **The failure is caused again**, live, also in versions the model never saw.
+
+`python -m smokebell.writer replay` judges the kept answers again without a model. It needs `prometheus` and `promtool`.
+
 ## Running it
-The long runs need Docker and are meant for CI. Add the label `run-days` or `run-faults` to a pull request, or start the
-workflow by hand. A change to the alerts, the exporter or the test environment needs both before it is merged.
+The long runs need Docker and are meant for CI. Add a label to a pull request, or start the workflow by hand:
+
+| Label | What it does | Machine time |
+|---|---|---|
+| `run-days` | Plays all six healthy days | 5 hours |
+| `run-faults` | Causes the eight failures | 5 hours |
+| `run-writer` | Asks the AI model for alerts, and judges them on recorded runs | 1 hour |
+| `run-proof` | Causes the missed failure again, three ways, with the written alert installed | 2 hours |
+
+ A change to the alerts, the exporter or the test environment needs both before it is merged.
 
 ## Limits
 - The stand-in model is always right, so healthy days say nothing about how accurate a real model is.

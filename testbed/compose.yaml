@@ -3,6 +3,7 @@
 x-smokebell: &smokebell
   image: smokebell:test
   restart: "no"
+  labels: &marker {smokebell.test-environment: "yes"}  # the fault runner touches nothing without it
 
 services:
   ollama:  # the address DocChase already uses; the proxy answers there and asks the stand-in model
@@ -17,6 +18,9 @@ services:
     volumes: ["${SMOKEBELL_WORK:?}:/work:ro"]
     command: ["python", "-m", "testbed.standin_model"]
     ports: ["127.0.0.1:11435:11434"]
+
+  worker:
+    labels: *marker
 
   postgres:
     ports: ["127.0.0.1:55432:5432"]  # the harm checks read the results directly; no alert can use this
@@ -46,6 +50,7 @@ services:
 
   alertmanager:
     image: ${ALERTMANAGER_IMAGE}
+    labels: *marker
     profiles: [monitoring]
     volumes: ["${SMOKEBELL_WORK:?}/monitoring:/etc/alertmanager:ro"]  # a copy, because faults change it
     ports: ["127.0.0.1:9093:9093"]

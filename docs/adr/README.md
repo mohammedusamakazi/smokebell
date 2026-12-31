@@ -6,3 +6,4 @@
 | [0002](0002-code-decides.md) | Code decides whether an alert works |
 | [0003](0003-a-hidden-exam.md) | The AI never sees the exam |
 | [0004](0004-a-watchdog-outside.md) | A broken alarm needs a watchdog outside it |
+| [0005](0005-fixed-fields-and-an-open-model.md) | The AI fills in fixed fields, and it is an open model |

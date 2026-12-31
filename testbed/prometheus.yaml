@@ -1,5 +1,5 @@
 global: {scrape_interval: 15s, evaluation_interval: 15s}
-rule_files: [/etc/prometheus/rules/starter.yaml]
+rule_files: [/etc/prometheus/rules/starter.yaml, /etc/prometheus/rules/written.yaml]
 alerting:
   alertmanagers: [{static_configs: [{targets: ["alertmanager:9093"]}]}]
 scrape_configs:

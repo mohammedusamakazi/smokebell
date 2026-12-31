@@ -21,7 +21,7 @@ from typing import Any
 
 import httpx
 
-from smokebell.catalogue import START_AFTER, Check, Fault, Params, load, settings
+from smokebell.catalogue import START_AFTER, Check, Fault, Params, load, load_held_out, settings
 from smokebell.harm import measure
 from smokebell.score import INVALID, score
 from smokebell.signals import Metrics, highest, showing
@@ -38,6 +38,18 @@ HEALTHY = Path("signals/healthy.json")
 
 def compose(*args: str) -> str:
     return subprocess.run(["testbed/compose.sh", *args], check=True, capture_output=True, text=True).stdout
+
+
+def check_marker() -> None:
+    """Refuses to break anything that our own test environment did not start (T1 in docs/threat-model.md)."""
+    for service in ("ollama", "worker", "alertmanager"):
+        marked = ["--filter", "label=smokebell.test-environment=yes"]
+        named = ["--filter", f"label=com.docker.compose.service={service}"]
+        found = subprocess.run(
+            ["docker", "ps", "-q", *marked, *named], check=True, capture_output=True, text=True
+        )
+        if len(found.stdout.split()) != 1:
+            raise SystemExit(f"no marked test container for {service!r}: this is not the test environment")
 
 
 def running(service: str) -> bool:
@@ -159,6 +171,7 @@ class Experiment:
             "run": run_url(),
             "app": APP,
             "params": self.params,
+            "start_after_minutes": self.start_after / 60,
             "verdict": result.verdict,
             "reason": result.reason,
             "alert": result.alert,
@@ -213,9 +226,14 @@ class Experiment:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("fault")
+    parser.add_argument(
+        "--variation", type=int, default=0, help="0: as written; 1 or 2: from the hidden exam"
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = Experiment(load().by_id[args.fault]).run()
+    check_marker()
+    change = load_held_out().variations[args.fault][args.variation - 1] if args.variation else None
+    result = {**Experiment(load().by_id[args.fault], change).run(), "variation": args.variation}
     metrics = result.pop("metrics")
     print(json.dumps(result, indent=2))
     args.out.parent.mkdir(parents=True, exist_ok=True)

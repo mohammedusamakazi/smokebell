@@ -1,0 +1,14 @@
+# Written by an AI model and passed by recorded runs. Generated: do not edit by hand.
+groups:
+- name: written
+  rules:
+  - alert: JobStuck
+    expr: sum(smokebell_oldest_running_job_seconds) > 600
+    for: 5m
+    labels:
+      severity: ticket
+      symptom: work_stuck
+    annotations:
+      summary: A job has been running for an unusually long time, possibly stuck. Check the job logs and worker
+        status.
+      first_check: Look at the oldest running job and its status to identify if it is stuck or experiencing issues.

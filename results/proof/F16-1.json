@@ -1,0 +1,48 @@
+{
+ "fault": "F16",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/52964533034",
+ "app": "docchase",
+ "params": {
+  "service": "worker",
+  "times": 2
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+ "alert": "JobStuck",
+ "minutes_after_harm": 12.4,
+ "budget_minutes": 15,
+ "prediction": "SILENT",
+ "harm": {
+  "check": "work_done",
+  "needed": 0.01,
+  "measured": 0.4,
+  "minutes_after_start": 3.1
+ },
+ "calls_changed": null,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 5.206315789473684,
+  "tokens per model answer": 59.794871794871796,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 0.0,
+  "age of the oldest running job": 914.999858142,
+  "documents waiting for a person": 4.0,
+  "actions waiting for a person": 1.0
+ },
+ "received": [
+  {
+   "at": 1798721717.0111701,
+   "name": "JobStuck",
+   "symptom": "work_stuck",
+   "severity": "ticket",
+   "status": "firing",
+   "summary": "A job has been running for an unusually long time, possibly stuck. Check the job logs and worker status.",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 1
+}

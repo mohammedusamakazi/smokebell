@@ -240,12 +240,10 @@ def render_writer(
     ]
     for p in proofs:
         when = "none" if p["minutes_after_harm"] is None else f"{p['minutes_after_harm']:.0f} min"
-        failure = p["fault"]
-        version = (
-            f"Never shown: {unseen[failure]}" if failure in unseen else VERSIONS[failure][p["variation"]]
-        )
+        again = p["fault"]
+        which = f"Never shown: {unseen[again]}" if again in unseen else VERSIONS[again][p["variation"]]
         lines.append(
-            f"| {failure} | {version} | **{p['verdict']}** | {p['alert'] or 'none'} "
+            f"| {again} | {which} | **{p['verdict']}** | {p['alert'] or 'none'} "
             f"| {when} (limit {p['budget_minutes']}) | {_link(p['run'])} |"
         )
     if not proofs:

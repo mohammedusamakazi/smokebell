@@ -1,6 +1,6 @@
 [project]
 name = "smokebell"
-version = "0.0.1"
+version = "0.1.0"
 description = "Proves that the alerts around an AI service work, by causing known failures in a test copy."
 requires-python = ">=3.12"
 license = "MIT"

@@ -12,3 +12,6 @@ __pycache__/
 .local/
 apps/
 out/
+demo/node_modules/
+demo/out/
+demo/voice/

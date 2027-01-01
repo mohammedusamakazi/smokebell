@@ -1,0 +1,58 @@
+# What the demo video says. One entry per scene of demo/stage.html, in order. Each sentence is spoken and shown as a
+# caption. Every number is checked against the recorded runs by demo/facts.py.
+voice: am_michael   # Kokoro, American English, male
+speed: 1.05
+# How the voice should say a word. Captions keep the written form.
+say:
+  SmokeBell: Smoke Bell
+  DocChase: Doc Chase
+scenes:
+  - id: hook
+    text: >
+      An AI service reads your invoices.
+      One day, it starts to get a digit wrong in every amount.
+      The app is up, nothing fails, and every dashboard stays green.
+  - id: title
+    text: >
+      This is SmokeBell.
+      It tests the alerts around an AI service, by causing the failure on purpose.
+  - id: how
+    text: >
+      Think of the test button on a smoke alarm.
+      SmokeBell breaks a test copy of the app.
+      It checks that somebody is told.
+      If nobody is, an AI drafts the missing alert.
+      Then it breaks the app again, to prove that the alert works.
+  - id: before
+    text: >
+      This is a real run, played faster. DocChase is an app that reads business documents.
+      After ten healthy minutes, we change one digit in every number.
+      No model call fails, and answers still take about five seconds.
+      By the end, 144 documents have been read wrong.
+      And nobody was told.
+  - id: write
+    text: >
+      But there was a sign. People kept correcting the answers.
+      So SmokeBell counts that, and a free, open model proposes alerts.
+      Code decides, not the model.
+      Each draft is tried on recorded failures and healthy days, and weak ones are refused.
+      This one passed.
+  - id: after
+    text: >
+      Now the same failure again, live, with the new alert in place.
+      Ten minutes after the first wrong answers, the alert arrives.
+  - id: score
+    text: >
+      At first, three failures went unnoticed.
+      We caused all three again, and then in six versions the model had never seen.
+      All nine were noticed in time.
+      And six healthy days stayed quiet.
+  - id: limits
+    text: >
+      These are small numbers, from one app with test traffic.
+      And this alert needs people who check the work.
+      The docs list every run, and what went wrong on the way.
+  - id: close
+    text: >
+      SmokeBell is early, and open source.
+      Do your alerts work? Press the button, and find out.

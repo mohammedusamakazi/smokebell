@@ -8,6 +8,13 @@ missing alert, then causes the failure again to prove the alert works.
 > told about, and proved new alerts for all three. Twelve more failures and a second app are still to come: see the
 > [roadmap](#roadmap).
 
+## The demo
+
+https://github.com/user-attachments/assets/5adf0e76-2c25-481b-9dd0-2236644e871a
+
+Two minutes, drawn from two recorded runs. The voice is computer-made.
+[Full quality](https://github.com/mohammedusamakazi/smokebell/releases/download/v0.1.0/smokebell-demo.mp4) · [captions](https://github.com/mohammedusamakazi/smokebell/releases/download/v0.1.0/captions.vtt) · [transcript](https://github.com/mohammedusamakazi/smokebell/releases/download/v0.1.0/transcript.md) · [how it was made, and what is real](demo/README.md)
+
 ## Results
 
 DocChase v1.1.0 with a fair set of starter alerts, before SmokeBell wrote anything:
@@ -109,7 +116,7 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 | 2 | Cause failures and publish the [first score](docs/results.md) | Done: 8 of 20 failures |
 | 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for all three missed failures |
 | 4 | [Signs of wrong answers](docs/adr/0006-corrections-show-wrong-answers.md), then the other 12 failures and the second app | Signs of wrong answers done, the rest planned |
-| 5 | Packaging and demo video | Planned |
+| 5 | [Demo video](demo/README.md) and first release, then packaging for other apps | Video and v0.1.0 done, packaging planned |
 
 We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of eight, so the
 work goes on.

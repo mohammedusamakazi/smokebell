@@ -16,6 +16,8 @@ from smokebell.exporter import DOCUMENT_TYPES
 Point = tuple[float, float]
 WINDOW = 600.0  # seconds, as in the starter alerts
 MARGIN = 1.25
+# `up` is written by Prometheus itself, and the other one goes away whenever nothing waits.
+COME_AND_GO = {"up", "smokebell_approvals_waiting"}
 
 
 class Metrics:
@@ -35,6 +37,18 @@ class Metrics:
                 recent = [v for t, v in points if at - 60 <= t <= at]
                 total += recent[-1] if recent else 0.0
         return total
+
+    def stopped(self, at: float) -> float:
+        """How many metrics had arrived before, and have sent nothing in the last minute."""
+        before, now = set(), set()
+        for metric, points in self._series:
+            if metric.get("__name__") in COME_AND_GO:
+                continue
+            if points and points[0][0] <= at:
+                before.add(metric.get("__name__"))
+            if any(at - 60 <= t <= at for t, _ in points):
+                now.add(metric.get("__name__"))
+        return float(len(before - now))
 
     def growth(self, at: float, name: str, **labels: str) -> float:
         """How much a counter grew over the window. A counter that restarts counts as no growth."""
@@ -119,6 +133,11 @@ SIGNALS = [
         "actions waiting for a person",
         frozenset({"review_overload"}),
         lambda m, t: m.value(t, "smokebell_approvals_waiting"),
+    ),
+    Signal(
+        "metrics that stopped arriving",
+        frozenset({"monitoring_broken"}),
+        lambda m, t: m.stopped(t),
     ),
 ]
 

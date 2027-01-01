@@ -6,6 +6,8 @@ import json
 import os
 import threading
 import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +46,7 @@ class Office:
         self.errors: list[str] = []
         self._stop = threading.Event()
         self._lock = threading.Lock()
+        self._kept: psycopg.Connection[Any] | None = None  # while nobody else can connect
         self._staff = threading.Thread(target=self._work, daemon=True)
 
     def open(self) -> None:
@@ -63,7 +66,9 @@ class Office:
         name = document["filename"]
         file = (name, (WORK / name).read_bytes(), document["media_type"])
         self.items[name] = Item(name, document["truth"], time.time())
-        for _ in range(30):  # WhatsApp delivers again when the business does not answer
+        for _ in range(
+            30 if self._kept is None else 1
+        ):  # WhatsApp delivers again when the business does not answer
             try:
                 response = self._simulator.post(
                     "/sim/send", data={"phone": document["phone"]}, files={"file": file}
@@ -73,13 +78,16 @@ class Office:
             except httpx.HTTPError:
                 pass
             time.sleep(3)
-        self.errors.append(f"{name} could not be delivered")
+        if (
+            self._kept is None
+        ):  # otherwise being refused is the failure we caused, and the item stays unhandled
+            self.errors.append(f"{name} could not be delivered")
 
     # ------------------------------------------------------------ results, read directly from the database
 
     def observe(self) -> None:
         """Notes every document the app has finished reading, with its own reading of it."""
-        with self._lock, psycopg.connect(DATABASE, connect_timeout=5) as connection:
+        with self._lock, self._connection() as connection:
             rows = connection.execute(
                 "SELECT filename, fields, status FROM documents WHERE status <> 'pending' ORDER BY id"
             ).fetchall()
@@ -90,6 +98,54 @@ class Office:
                     item.handled, item.fields = now, fields
                     # The staff cannot have touched it yet: they skip what has not been observed.
                     item.filed_alone = status in ("accepted", "auto_accepted")
+
+    @contextmanager
+    def _connection(self) -> Iterator[psycopg.Connection[Any]]:
+        if self._kept is not None:
+            yield self._kept
+            return
+        with psycopg.connect(DATABASE, connect_timeout=5) as connection:
+            yield connection
+
+    def keep_a_connection(self) -> None:
+        with self._lock:
+            self._kept = psycopg.connect(DATABASE, connect_timeout=5, autocommit=True)
+
+    def end_other_connections(self, own: str) -> None:
+        """The app's connections break, as they do now and then, and it cannot get new ones."""
+        with self._lock, self._connection() as connection:
+            connection.execute(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                "WHERE backend_type = 'client backend' AND application_name <> %s "
+                "AND pid <> pg_backend_pid()",
+                (own,),
+            )
+
+    def waiting(self) -> int:
+        """Documents and actions that wait for a person right now."""
+        with self._lock, self._connection() as connection:
+            row = connection.execute(
+                "SELECT (SELECT count(*) FROM documents WHERE status = 'needs_review')"
+                " + (SELECT count(*) FROM proposals WHERE status = 'pending')"
+            ).fetchone()
+            return int(row[0]) if row else 0
+
+    def lower_autonomy(self, level: int) -> Callable[[], None]:
+        """Through DocChase's own settings page. Back again only in its database: it lets nobody raise a level
+        by hand that the app has not earned."""
+        levels = self._app.get("/api/settings").raise_for_status().json()["autonomy"]
+        lowered = [name for name, now in levels.items() if now > level]
+        for name in lowered:
+            body = {"action_type": name, "level": level, "reason": "trying something out"}
+            self._app.post("/api/settings/autonomy", json=body).raise_for_status()
+
+        def restore() -> None:
+            with psycopg.connect(DATABASE, connect_timeout=5) as connection:
+                connection.execute(
+                    "UPDATE settings SET value = %s WHERE key = 'autonomy'", (json.dumps(levels),)
+                )
+
+        return restore
 
     @staticmethod
     def jobs(status: str) -> int:

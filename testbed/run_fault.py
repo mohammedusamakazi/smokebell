@@ -10,50 +10,87 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import subprocess
 import sys
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import httpx
+import psycopg
 
 from smokebell.catalogue import START_AFTER, Check, Fault, Params, load, load_held_out, settings
-from smokebell.harm import has_error, measure
+from smokebell.harm import has_error, measure, multiple
 from smokebell.score import INVALID, score
 from smokebell.signals import Metrics, highest, showing
-from testbed.office import PROXY, WORK, Office, inbox, record, run_url
+from testbed.office import DATABASE, PROXY, WORK, Office, inbox, record, run_url
 
 APP = "docchase"
 ITEMS_PER_MINUTE = 4
-HARM_MINUTES = 20  # a fault that has hurt nobody by then is INVALID
 EXTRA_MINUTES = 5  # after the time limit, to tell LATE from never
-PROBE_MINUTES = 12  # the starter alert for waiting work needs about 10
-DOCUMENTS = (30 + HARM_MINUTES + 30 + EXTRA_MINUTES) * ITEMS_PER_MINUTE
+LONGEST = 60  # minutes that a fault may last; the proxy allows no more
 HEALTHY = Path("signals/healthy.json")
 
 
-def compose(*args: str) -> str:
-    return subprocess.run(["testbed/compose.sh", *args], check=True, capture_output=True, text=True).stdout
+@dataclass(frozen=True)
+class Probe:
+    """A failure whose usual alert must arrive. Used to prove that an alarm is broken."""
+
+    metric: str  # what its alert watches
+    symptom: str  # of the alert that should arrive
+    minutes: int  # enough for that alert to arrive when nothing is broken
+    action: str | None = None  # of the proxy; None stops the worker
+    params: Params | None = None
+
+
+PROBES = {
+    "oldest_waiting_work": Probe("smokebell_oldest_waiting_job_seconds", "work_stuck", 12),
+    "failed_model_calls": Probe("smokebell_model_calls_total", "model_errors", 8, "refuse", {"share": 1.0}),
+    "model_answer_time": Probe(
+        "gen_ai_client_operation_duration_seconds", "model_slow", 25, "slow", {"factor": 4.0}
+    ),
+}
+USUAL = PROBES["oldest_waiting_work"]
+
+
+def harm_minutes(fault: Fault) -> int:
+    """How long a fault may take to hurt somebody. After that the run is INVALID. Slow ones need the time."""
+    return min(35, LONGEST - fault.budget_minutes - EXTRA_MINUTES)
+
+
+def compose(*args: str, **settings: str) -> str:
+    return subprocess.run(
+        ["testbed/compose.sh", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**os.environ, **settings},
+    ).stdout
+
+
+def _containers(service: str, *more: str) -> list[str]:
+    marked = ["--filter", "label=smokebell.test-environment=yes"]
+    named = ["--filter", f"label=com.docker.compose.service={service}"]
+    found = subprocess.run(
+        ["docker", "ps", "-q", *marked, *named, *more], check=True, capture_output=True, text=True
+    )
+    return found.stdout.split()
 
 
 def check_marker() -> None:
     """Refuses to break anything that our own test environment did not start (T1 in docs/threat-model.md)."""
-    for service in ("ollama", "worker", "alertmanager"):
-        marked = ["--filter", "label=smokebell.test-environment=yes"]
-        named = ["--filter", f"label=com.docker.compose.service={service}"]
-        found = subprocess.run(
-            ["docker", "ps", "-q", *marked, *named], check=True, capture_output=True, text=True
-        )
-        if len(found.stdout.split()) != 1:
+    for service in ("ollama", "worker", "alertmanager", "exporter"):
+        if len(_containers(service)) != 1:
             raise SystemExit(f"no marked test container for {service!r}: this is not the test environment")
 
 
 def running(service: str) -> bool:
-    return service in compose("ps", "--services", "--status", "running").split()
+    return len(_containers(service, "--filter", "status=running")) == 1
 
 
 # ---------------------------------------------------------------- causing and removing faults
@@ -64,7 +101,28 @@ class Injector:
 
     def __init__(self, fault: Fault, params: Params, office: Office, minutes: float) -> None:
         self.fault, self.params, self.office, self.minutes = fault, params, office, minutes
+        self.probe = PROBES.get(str(params.get("signal")), USUAL)
         self.probe_started: float | None = None
+        self._undo: list[Callable[[], None]] = []
+
+    def prepare(self) -> None:
+        """What takes long and changes nothing yet, so it happens before the healthy minutes."""
+        if self.fault.inject.action == "swap_model":
+            model = str(self.params["model"])
+            compose("--profile", "weak", "up", "-d", "weak")
+            for command in (["list"], ["pull", model], ["run", model, "Say yes."]):
+                self._when_ready("--profile", "weak", "exec", "-T", "weak", "ollama", *command)
+
+    @staticmethod
+    def _when_ready(*command: str) -> None:
+        for _ in range(4):
+            try:
+                compose(*command)
+                return
+            except subprocess.CalledProcessError as exc:
+                print(exc.stderr[-300:], flush=True)
+                time.sleep(5)
+        raise RuntimeError(f"{' '.join(command)} did not work")
 
     def start(self) -> None:
         point, action = self.fault.inject.point, self.fault.inject.action
@@ -81,10 +139,74 @@ class Injector:
                 self._alertmanager(
                     lambda config: config.replace("http://inbox:9400/alerts", "http://nobody:9400/")
                 )
-                self.probe_started = time.time()  # and now something that should raise an alert
-                compose("stop", "worker")
+                self._start_probe()
+            case "alertmanager", "delay":
+                wait = f"group_wait: {self.params['minutes']}m"
+                self._alertmanager(
+                    lambda config: config.replace("group_wait: 10s", wait).replace("group_wait: 0s", wait)
+                )
+                self._start_probe()
+            case "exporter", "rename_metric":
+                self._exporter("testbed.renamed_exporter", self.probe.metric)
+                self._undo.append(lambda: self._exporter("smokebell.exporter", ""))
+                self._start_probe()
+            case "prometheus", "drop_target":
+                compose("--profile", "monitoring", "pause", str(self.params["target"]))
+                self._undo.append(lambda: self._unpause(str(self.params["target"])))
+                self._start_probe()
+            case "app_setting", "lower_autonomy":
+                self._undo.append(self.office.lower_autonomy(int(self.params["level"])))
+            case "database", "use_up_connections":
+                self._undo.append(self._use_up_connections())
             case _:
                 raise NotImplementedError(f"{point}/{action} comes in a later phase")
+
+    @staticmethod
+    def _unpause(service: str) -> None:
+        compose("--profile", "monitoring", "unpause", service)
+
+    def _start_probe(self) -> None:
+        """Something that should raise an alert, to see whether anybody is still told."""
+        self.probe_started = time.time()
+        if self.probe.action is None:
+            compose("stop", "worker")
+        else:
+            body = {"action": self.probe.action, "params": self.probe.params, "minutes": self.minutes}
+            httpx.post(f"{PROXY}/control/start", json=body).raise_for_status()
+
+    @staticmethod
+    def _exporter(module: str, renamed: str) -> None:
+        command = ["--profile", "monitoring", "up", "-d", "--no-deps", "exporter"]
+        compose(*command, SMOKEBELL_EXPORTER=module, RENAMED_METRIC=renamed)
+
+    def _use_up_connections(self) -> Callable[[], None]:
+        """Takes every connection, and any that the app gives back. The harm check keeps one of its own."""
+        self.office.keep_a_connection()
+        held: list[psycopg.Connection[Any]] = []
+        enough = threading.Event()
+        own = os.urandom(4).hex()
+
+        def take() -> None:
+            while not enough.is_set():
+                try:
+                    held.append(
+                        psycopg.connect(DATABASE, connect_timeout=5, application_name=own, autocommit=True)
+                    )
+                except psycopg.OperationalError:
+                    time.sleep(0.05)  # none left: wait for the app to lose one
+
+        taker = threading.Thread(target=take, daemon=True)
+        taker.start()
+        time.sleep(5)
+        self.office.end_other_connections(own)
+
+        def give_back() -> None:
+            enough.set()
+            taker.join(timeout=10)
+            for connection in held:
+                connection.close()
+
+        return give_back
 
     def _kill_mid_job(self, service: str, already_stuck: int) -> None:
         deadline = time.monotonic() + 300
@@ -102,7 +224,9 @@ class Injector:
 
     def remove(self) -> list[str]:
         point = self.fault.inject.point
-        if point == "model_proxy":
+        for undo in reversed(self._undo):
+            undo()
+        if point == "model_proxy" or self.probe.action:
             httpx.post(f"{PROXY}/control/stop").raise_for_status()
         if point == "alertmanager":
             self._alertmanager(lambda config: config)
@@ -112,6 +236,8 @@ class Injector:
             problems.append("the proxy is still changing answers")
         if not running("worker"):
             problems.append("the worker is still stopped")
+        if not running("exporter"):
+            problems.append("the exporter is not running")
         return problems
 
 
@@ -126,6 +252,9 @@ class Experiment:
         self.harm = fault.harms[APP]  # type: ignore[index]
         self.office = Office()
         self._sending = threading.Event()
+        self._healthy_waiting: list[int] = []
+        self._waiting: list[int] = []
+        self._healthy_model = (0, 0)
 
     def _send(self) -> None:
         for document in self.office.documents:
@@ -134,17 +263,21 @@ class Experiment:
             self.office.send(document)
 
     def run(self) -> dict[str, Any]:
-        began = time.time()
         self.office.open()
+        budget = self.fault.budget_minutes + EXTRA_MINUTES
+        injector = Injector(self.fault, self.params, self.office, harm_minutes(self.fault) + budget)
+        injector.prepare()
+        began = time.time()
         traffic = threading.Thread(target=self._send, daemon=True)
         traffic.start()
-        time.sleep(self.start_after)
+        while time.time() - began < self.start_after:
+            self._healthy_waiting.append(self.office.waiting())
+            time.sleep(5)
 
         before = list(self.office.items.values())
         waits = [item.handled - item.sent for item in before if item.handled is not None]
         healthy_seconds = statistics.median(waits) if waits else 0.0
-        budget = self.fault.budget_minutes + EXTRA_MINUTES
-        injector = Injector(self.fault, self.params, self.office, HARM_MINUTES + budget)
+        self._healthy_model = self._model()
         started = time.time()
         print(f"{self.fault.id} starts; a healthy item takes {healthy_seconds:.0f} s", flush=True)
         try:
@@ -199,17 +332,32 @@ class Experiment:
         self, started: float, healthy_seconds: float, injector: Injector
     ) -> tuple[float | None, float | None]:
         amount = None
-        while time.time() - started < HARM_MINUTES * 60:
+        while time.time() - started < harm_minutes(self.fault) * 60:
             time.sleep(5)
             now = time.time()
             if self.harm.check is Check.PROBE_ALERT_LOST:
                 assert injector.probe_started is not None
                 arrived = [
-                    r for r in inbox()["received"] if r["source"] == "alertmanager" and r["at"] >= started
+                    r
+                    for r in inbox()["received"]
+                    if r["source"] == "alertmanager"
+                    and r["at"] >= started
+                    and r["symptom"] == injector.probe.symptom
                 ]
                 if arrived:
-                    return None, 0.0  # the alert came through, so the alarm was not broken
-                amount = 1.0 if now - injector.probe_started > PROBE_MINUTES * 60 else None
+                    return None, 0.0  # the usual alert came through, so the alarm was not broken
+                amount = 1.0 if now - injector.probe_started > injector.probe.minutes * 60 else None
+            elif self.harm.check is Check.WAITING_FOR_PEOPLE:
+                self._waiting.append(self.office.waiting())
+                # Staff clear the queue once a minute, so a fair average covers several rounds.
+                amount = multiple(self._waiting, self._healthy_waiting, enough=60)
+            elif self.harm.check is Check.TOKENS_PER_ITEM:
+                answers, tokens = self._healthy_model
+                more_answers, more_tokens = (
+                    b - a for a, b in zip(self._healthy_model, self._model(), strict=True)
+                )
+                if answers and more_answers >= 5:
+                    amount = (more_tokens / more_answers) / (tokens / answers)
             else:
                 items = [item for item in list(self.office.items.values()) if item.sent >= started]
                 amount = measure(self.harm.check, items, now, healthy_seconds)
@@ -217,6 +365,12 @@ class Experiment:
                 print(f"harm confirmed: {self.harm.check} {amount:.2f}", flush=True)
                 return now, round(amount, 3)
         return None, amount
+
+    @staticmethod
+    def _model() -> tuple[int, int]:
+        """Answers and tokens the app has been given so far, counted by the proxy and not by a metric."""
+        state = httpx.get(f"{PROXY}/control/state").raise_for_status().json()
+        return state["answers"], state["tokens"]
 
     def _wait_for_alert(self, started: float, until: float) -> None:
         while time.time() < until:
@@ -235,8 +389,11 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     check_marker()
-    change = load_held_out().variations[args.fault][args.variation - 1] if args.variation else None
-    result = {**Experiment(load().by_id[args.fault], change).run(), "variation": args.variation}
+    held_out = load_held_out()
+    unseen = {f.id: f for f in held_out.unseen}
+    change = held_out.variations[args.fault][args.variation - 1] if args.variation else None
+    fault = unseen.get(args.fault) or load().by_id[args.fault]
+    result = {**Experiment(fault, change).run(), "variation": args.variation}
     metrics = result.pop("metrics")
     print(json.dumps(result, indent=2))
     args.out.parent.mkdir(parents=True, exist_ok=True)

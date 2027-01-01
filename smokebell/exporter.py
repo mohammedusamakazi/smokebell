@@ -208,10 +208,10 @@ def health_check(url: str) -> Callable[[], bool]:
     return is_up
 
 
-def main() -> None:
+def main(collector: type[DocChaseCollector] = DocChaseCollector) -> None:
     registry = CollectorRegistry()
     registry.register(
-        DocChaseCollector(
+        collector(
             database(os.environ["SMOKEBELL_DATABASE_URL"]), health_check(os.environ["SMOKEBELL_HEALTH_URL"])
         )
     )

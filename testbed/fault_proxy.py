@@ -24,6 +24,7 @@ from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from smokebell.catalogue import ACTIONS, Params, check_params
+from testbed.standin_model import printed, squash
 
 MAX_MINUTES = 60
 Json = dict[str, Any]
@@ -69,6 +70,18 @@ def same_category(answer: Json, category: str) -> Json:
     return {**answer, "document_type": category} if "document_type" in answer else answer
 
 
+def only_visible(answer: Json, whole: str, seen: str) -> Json:
+    """What an honest model says about a page that was cut short: nothing about the part it did not get."""
+    page, rest = squash(whole), squash(seen)
+
+    def lost(value: Any) -> bool:
+        text = squash(printed(value)) if isinstance(value, str) else ""
+        return bool(text) and text in page and text not in rest
+
+    fields = {k: v for k, v in answer.get("fields", {}).items() if not lost(v)}
+    return {**answer, "fields": fields}
+
+
 def _each_text(answer: Json, change: Callable[[str], str]) -> Json:
     return {
         k: {n: change(v) if isinstance(v, str) else v for n, v in value.items()}
@@ -102,6 +115,7 @@ class Proxy:
         self._rng = random.Random(seed)
         self._fault: Fault | None = None
         self.finished: list[Json] = []
+        self.answers = self.tokens = 0  # everything the app was given, for the harm check on cost
 
     def start(self, action: str, params: Params, minutes: float) -> None:
         check_params("model_proxy", action, params)
@@ -148,8 +162,13 @@ class Proxy:
         fault = self.active
         if fault is None or fault.action != "cut_input":
             return prompt
-        fault.changed += 1
         return prompt[: int(len(prompt) * self._number("keep"))]
+
+    @property
+    def other_model(self) -> str | None:
+        """The model that answers instead, while one is swapped in."""
+        fault = self.active
+        return str(fault.params["model"]) if fault and fault.action == "swap_model" else None
 
     def extra_seconds(self, took: float) -> float:
         fault = self.active
@@ -163,13 +182,22 @@ class Proxy:
             return took * self._number("added_per_minute") * (self._clock() - fault.started) / 60
         return 0.0
 
-    def after(self, reply: Json) -> Json:
+    def after(self, reply: Json, prompt: str = "") -> Json:
         """The model's reply, changed. It keeps the shape Ollama promises."""
+        reply = self._changed(reply, prompt)
+        self.answers += 1
+        self.tokens += int(reply.get("eval_count", 0))
+        return reply
+
+    def _changed(self, reply: Json, prompt: str) -> Json:
         fault = self.active
         if fault is None:
             return reply
+        if fault.action == "swap_model":
+            fault.changed += 1
+            return reply
         content = str(reply["message"]["content"])
-        changed = self._change(fault, content)
+        changed = self._change(fault, content, prompt)
         if changed != content:
             fault.changed += 1
         reply = {**reply, "message": {**reply["message"], "content": changed}}
@@ -178,7 +206,7 @@ class Proxy:
             reply["eval_count"] = int(reply["eval_count"] * self._number("factor"))
         return reply
 
-    def _change(self, fault: Fault, content: str) -> str:
+    def _change(self, fault: Fault, content: str, prompt: str) -> str:
         if fault.action == "invalid_json":
             return content[: len(content) // 2] if self._rng.random() < self._number("share") else content
         if fault.action == "repeat_answer":
@@ -194,6 +222,8 @@ class Proxy:
             answer = change_digits(answer, int(self._number("digits")))
         elif fault.action == "scale_numbers":
             answer = scale_numbers(answer, self._number("factor"))
+        elif fault.action == "cut_input":
+            answer = only_visible(answer, prompt, self.shorten(prompt))
         elif fault.action == "same_category":
             answer = same_category(answer, str(fault.params["category"]))
         else:
@@ -210,7 +240,7 @@ class StartFault(BaseModel):
     minutes: float = Field(gt=0, le=MAX_MINUTES)
 
 
-def create_app(proxy: Proxy, model: httpx.AsyncClient) -> FastAPI:
+def create_app(proxy: Proxy, model: httpx.AsyncClient, real: httpx.AsyncClient | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
@@ -233,13 +263,18 @@ def create_app(proxy: Proxy, model: httpx.AsyncClient) -> FastAPI:
             case "freeze":
                 while proxy.before(str(last["content"])) == "freeze":
                     await asyncio.sleep(1)
-        messages = [*body["messages"][:-1], {**last, "content": proxy.shorten(str(last["content"]))}]
         started = time.monotonic()
-        answer = await model.post("/api/chat", json={**body, "messages": messages})
+        # The stand-in model knows a document only by its whole page, so a cut page is cut out of the answer.
+        if (other := proxy.other_model) and real is not None:
+            answer = await real.post("/api/chat", json={**body, "model": other})
+        else:
+            answer = await model.post("/api/chat", json=body)
         if answer.is_error:
             raise HTTPException(answer.status_code, "the model failed")
         await asyncio.sleep(proxy.extra_seconds(time.monotonic() - started))
-        return Response(json.dumps(proxy.after(answer.json())), media_type="application/json")
+        return Response(
+            json.dumps(proxy.after(answer.json(), str(last["content"]))), media_type="application/json"
+        )
 
     @app.post("/control/start")
     async def start(fault: StartFault) -> Json:
@@ -258,21 +293,25 @@ def create_app(proxy: Proxy, model: httpx.AsyncClient) -> FastAPI:
     async def state() -> Json:
         fault = proxy.active
         running = {"action": fault.action, "changed": fault.changed} if fault else None
-        return {"running": running, "finished": proxy.finished}
+        return {
+            "running": running,
+            "finished": proxy.finished,
+            "answers": proxy.answers,
+            "tokens": proxy.tokens,
+        }
 
     return app
 
 
-SUPPORTED = {action for point, action in ACTIONS if point == "model_proxy"} - {
-    "swap_model"
-}  # needs real models
+SUPPORTED = {action for point, action in ACTIONS if point == "model_proxy"}
 
 
 def main() -> None:
     import uvicorn
 
     model = httpx.AsyncClient(base_url=os.environ.get("MODEL_URL", "http://model:11434"), timeout=300)
-    uvicorn.run(create_app(Proxy(), model), host="0.0.0.0", port=11434, log_level="warning")  # noqa: S104
+    real = httpx.AsyncClient(base_url=os.environ.get("REAL_MODEL_URL", "http://weak:11434"), timeout=300)
+    uvicorn.run(create_app(Proxy(), model, real), host="0.0.0.0", port=11434, log_level="warning")  # noqa: S104
 
 
 if __name__ == "__main__":

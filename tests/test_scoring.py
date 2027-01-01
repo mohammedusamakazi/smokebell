@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from smokebell.catalogue import Check, load
-from smokebell.harm import Item, measure
+from smokebell.harm import Item, measure, multiple
 from smokebell.report import render
 from smokebell.score import score
 from smokebell.signals import SIGNALS, Metrics, highest, showing
@@ -45,6 +45,12 @@ def test_unfinished_work_counts_only_when_it_is_overdue() -> None:
 def test_waiting_time_includes_items_that_are_still_waiting() -> None:
     assert measure(Check.FINISH_TIME, [item(0)] * 5, 100, 10) == 10
     assert measure(Check.FINISH_TIME, [item(0, 20)] * 5, 100, 10) == 2
+
+
+def test_more_waiting_is_compared_with_a_healthy_run() -> None:
+    assert multiple([8] * 60, [2] * 60, enough=60) == 4
+    assert multiple([3] * 60, [0] * 60, enough=60) == 3, "almost nothing counts as one"
+    assert multiple([8] * 59, [2] * 60, enough=60) is None
 
 
 # ---------------------------------------------------------------- verdicts
@@ -101,6 +107,14 @@ def test_a_stuck_job_moves_the_right_signal_and_only_that_one() -> None:
     healthy = {**NOTHING, "age of the oldest running job": 10}
     assert showing(F16.symptoms, during, healthy) == ["age of the oldest running job"]
     assert showing(["answer_quality"], during, healthy) == []
+
+
+def test_a_metric_that_stops_is_noticed_and_one_that_has_not_begun_is_not() -> None:
+    early, late = series("smokebell_jobs", [1, 1, 1]), series("smokebell_app_up", [1] * 9)
+    late["values"] = late["values"][4:]
+    run = Metrics([early, late, series("up", [1] * 9)])
+    assert [run.stopped(60.0 * m) for m in (0, 2, 3, 4, 8)] == [0, 0, 0, 1, 1]
+    assert showing(["monitoring_broken"], highest(run, 0, 480), NOTHING) == ["metrics that stopped arriving"]
 
 
 def test_a_small_move_is_not_a_signal() -> None:

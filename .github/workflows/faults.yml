@@ -1,5 +1,5 @@
 # Causes real failures in DocChase, in a test environment that disappears with the runner. A missed alert is a
-# result, so it does not fail the run; a broken experiment does. About six hours of machine time, so it starts only
+# result, so it does not fail the run; a broken experiment does. About 14 hours of machine time, so it starts only
 # by hand or with the label `run-faults`.
 name: faults
 
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fault: [F01, F05, F08, F10, F13, F15, F16, F20]
+        fault: [F02, F03, F04, F06, F07, F09, F11, F12, F14, F17, F18, F19, U01, U02, U03, U04]
     steps:
       - uses: actions/checkout@v6
       - name: Read versions

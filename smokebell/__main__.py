@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 
@@ -10,6 +11,7 @@ import yaml
 
 from smokebell import lock, page, report
 from smokebell.catalogue import Catalogue, load, load_held_out
+from smokebell.replay import RECORDINGS
 from smokebell.signals import SIGNALS, Metrics, highest
 
 
@@ -79,9 +81,9 @@ def _written(catalogue: Catalogue) -> str:
 def _healthy_ranges() -> int:
     """The highest value of every signal over all recorded healthy days, for signals/healthy.json."""
     top = {s.name: 0.0 for s in SIGNALS}
-    days = sorted((report.RESULTS / "days").glob("*.metrics.json"))
+    days = sorted(RECORDINGS.glob("H*.json.gz"))
     for path in days:
-        metrics = Metrics(json.loads(path.read_text(encoding="utf-8")))
+        metrics = Metrics(json.loads(gzip.decompress(path.read_bytes()))["series"])
         for name, value in highest(metrics, metrics.times[0], metrics.times[-1]).items():
             top[name] = round(max(top[name], value), 3)
     text = json.dumps({"days": [p.name.split(".")[0] for p in days], "highest": top}, indent=2)

@@ -1,0 +1,10 @@
+# Only for the demo video (demo/narrate.py); not needed to run SmokeBell.
+# CPU build of PyTorch: no GPU on a CI runner, and a tenth of the download.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu  # the last release with torch.jit.script, which spaCy add-ons pulled in by misaki still call
+kokoro==0.9.4
+misaki[en]==0.9.4
+transformers==5.27.1
+soundfile==0.14.0
+pyyaml==6.0.4
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

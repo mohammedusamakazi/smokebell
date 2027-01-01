@@ -1,0 +1,93 @@
+# Makes the demo video: an open voice model speaks the script, and a browser draws the picture frame by frame from
+# recorded runs. Nothing leaves GitHub's machine except the finished files. See demo/README.md.
+name: demo-video
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "demo/**"
+      - ".github/workflows/demo-video.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-video-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Read versions
+        run: grep -E '^[A-Z_]+=' versions.env >> "$GITHUB_ENV"
+      # The voice changes only with its script, so it is made again only then.
+      - uses: actions/cache@v5
+        id: voice
+        with:
+          path: demo/voice
+          key: voice-${{ env.KOKORO_MODEL_REVISION }}-${{ hashFiles('demo/narration.yaml', 'demo/narrate.py', 'demo/requirements.txt') }}
+      - uses: actions/setup-python@v6
+        if: steps.voice.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: demo/requirements.txt
+      - name: Speak the script
+        if: steps.voice.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends espeak-ng
+          pip install -q -r demo/requirements.txt
+          python demo/fetch_voice.py --revision "$KOKORO_MODEL_REVISION" --dir ~/.kokoro
+          python demo/narrate.py --model-dir ~/.kokoro --out demo/voice
+      - uses: actions/upload-artifact@v6
+        with:
+          name: voice
+          path: demo/voice
+          if-no-files-found: error
+
+  film:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with: {name: voice, path: demo/voice}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.23.5"
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+      - name: Install the tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
+          pip install -q -r requirements.txt numpy==2.6.0 soundfile==0.14.0
+          cd demo && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Draw every frame
+        run: |
+          python -m demo.facts --out demo/out
+          python demo/timeline.py --voice demo/voice --out demo/out
+          node demo/render.mjs --out demo/out
+      - name: Add the voice and the captions
+        run: |
+          python demo/assemble.py --voice demo/voice --out demo/out
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 demo/out/smokebell-demo.mp4
+          ls -l demo/out/*.mp4
+      - uses: actions/upload-artifact@v6
+        with:
+          name: smokebell-demo
+          path: |
+            demo/out/smokebell-demo.mp4
+            demo/out/smokebell-demo-readme.mp4
+            demo/out/captions.vtt
+            demo/out/transcript.md
+          if-no-files-found: error

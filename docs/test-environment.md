@@ -34,7 +34,8 @@ look better, and the comparison meaningless.
 
 ## Causing a failure
 A small proxy stands where DocChase expects its model. It passes everything through until it is told to break something,
-and stops by itself after a time limit. Other failures stop a container or change the monitoring.
+and stops by itself after a time limit. For one failure it asks a real, smaller model instead. Other failures stop a
+container, use up the database connections, change a setting of the app, or break the monitoring itself.
 
 One run goes: ten healthy minutes, the failure, the first confirmed harm, then the wait for the right alert. The failure
 is always removed again, and the run fails if anything of it is left. [Results](results.md) are published as they come out,
@@ -59,9 +60,9 @@ The long runs need Docker and are meant for CI. Add a label to a pull request, o
 | Label | What it does | Machine time |
 |---|---|---|
 | `run-days` | Plays all six healthy days | 5 hours |
-| `run-faults` | Causes the eight failures | 5 hours |
+| `run-faults` | Causes all 20 failures and the four unseen ones, with the starter alerts only | 14 hours |
 | `run-writer` | Asks the AI model for alerts, and judges them on recorded runs | 1 hour |
-| `run-proof` | Causes the three missed failures again, three ways each, with the written alerts installed | 4 hours |
+| `run-proof` | Causes seven missed failures again, three ways each, and two unseen ones, with the written alerts installed | 10 hours |
 
 A change to the alerts, the exporter or the test environment needs the healthy days and the failures before it is merged.
 

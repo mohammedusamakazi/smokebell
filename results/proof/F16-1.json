@@ -1,6 +1,6 @@
 {
  "fault": "F16",
- "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106",
  "app": "docchase",
  "params": {
   "service": "worker",
@@ -8,8 +8,8 @@
  },
  "start_after_minutes": 10.0,
  "verdict": "DETECTED",
- "reason": "A job is stuck running. Check oldest running job.",
- "alert": "JobStuck",
+ "reason": "Jobs are stuck running. Check oldest running job.",
+ "alert": "JobsStuck",
  "minutes_after_harm": 12.7,
  "budget_minutes": 15,
  "prediction": "SILENT",
@@ -17,32 +17,33 @@
   "check": "work_done",
   "needed": 0.01,
   "measured": 0.4,
-  "minutes_after_start": 3.1
+  "minutes_after_start": 3.0
  },
  "wrong_documents": 0,
  "wrong_and_filed_alone": 0,
  "calls_changed": null,
  "signals": {
   "share of failed model calls": 0.0,
-  "seconds per model answer": 5.207657894736843,
+  "seconds per model answer": 5.207368421052632,
   "tokens per model answer": 59.60526315789474,
   "jobs given up": 0.0,
   "jobs tried again": 0.0,
-  "age of the oldest waiting job": 0.0,
-  "age of the oldest running job": 915.0014884560001,
+  "age of the oldest waiting job": 4.186759,
+  "age of the oldest running job": 930.0001868310001,
   "share of documents a person had to correct": 0.0,
-  "share of the most common document type": 0.2631578947368421,
+  "share of the most common document type": 0.2702702702702703,
   "documents waiting for a person": 4.0,
-  "actions waiting for a person": 1.0
+  "actions waiting for a person": 2.0,
+  "metrics that stopped arriving": 0.0
  },
  "received": [
   {
-   "at": 1798821782.0116265,
-   "name": "JobStuck",
+   "at": 1798841492.0126932,
+   "name": "JobsStuck",
    "symptom": "work_stuck",
    "severity": "ticket",
    "status": "firing",
-   "summary": "A job is stuck running. Check oldest running job.",
+   "summary": "Jobs are stuck running. Check oldest running job.",
    "source": "alertmanager"
   }
  ],

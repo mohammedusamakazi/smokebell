@@ -19,6 +19,7 @@ from smokebell.signals import CALLS, DECISIONS, SECONDS, Metrics, _ratio, _share
 ROOT = Path(__file__).resolve().parent.parent
 FAULT_MINUTE = 10.0
 IN_THE_VIDEO = ("F01", "F05", "F08", "F10", "F13", "F15", "F16", "F20")  # run before it was made
+ALERTS = "results/writer/fourth-version-alerts.yaml"  # the alerts of that time
 
 
 def _json(path: str) -> Any:
@@ -59,11 +60,11 @@ def run(recording: str, result: dict[str, Any]) -> dict[str, Any]:
 
 
 def collect() -> dict[str, Any]:
-    before, after = _json("results/faults/F10.json"), _json("results/proof/F10-0.json")
-    proofs = [_json(f"results/proof/{f}-{v}.json") for f in ("F10", "F13", "F16") for v in range(3)]
-    days = [_json(f"results/proof-days/H{n}.json") for n in range(1, 7)]
+    before, after = _json("results/faults/F10.json"), _json("demo/recorded/proof/F10-0.json")
+    proofs = [_json(f"demo/recorded/proof/{f}-{v}.json") for f in ("F10", "F13", "F16") for v in range(3)]
+    days = [_json(f"demo/recorded/proof-days/H{n}.json") for n in range(1, 7)]
     first = [_json(f"results/faults/{f}.json") for f in IN_THE_VIDEO]
-    rules = yaml.safe_load((ROOT / "rules/written.yaml").read_text(encoding="utf-8"))["groups"][0]["rules"]
+    rules = yaml.safe_load((ROOT / ALERTS).read_text(encoding="utf-8"))["groups"][0]["rules"]
     return {
         "before": run("recordings/F10.json.gz", before),
         "after": run("demo/recorded/F10-proof.json.gz", after),

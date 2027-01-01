@@ -26,6 +26,13 @@ HARMLESS = {
     "F17": "Most documents go to a person on a healthy day too, so there were only a few more to approve",
 }
 
+MISSED = {  # proof runs without the right alert: what the recording shows
+    "F09-2": "The share of corrected documents reached 51% for a moment. The alert needs more than 50% for five "
+    "minutes, so a failure that spoils half of the answers stays just below it.",
+    "U01-0": "The model froze for two minutes in every ten, so its answers took 8 seconds on average. The starter "
+    "alert for slow answers waits for 15, and no written alert watches speed. This gap is open.",
+}
+
 
 def read(folder: Path) -> list[dict[str, Any]]:
     files = sorted(p for p in folder.glob("*.json") if not p.name.endswith(".metrics.json"))
@@ -256,6 +263,8 @@ def render_writer(
         "| Failure | Version | Result | Alert | After harm | CI run |",
         "|---|---|---|---|---|---|",
     ]
+    noticed = sum(p["verdict"] == Verdict.DETECTED for p in proofs)
+    missed = [p for p in proofs if p["verdict"] != Verdict.DETECTED]
     for p in proofs:
         when = "none" if p["minutes_after_harm"] is None else f"{p['minutes_after_harm']:.0f} min"
         again = p["fault"]
@@ -266,6 +275,11 @@ def render_writer(
         )
     if not proofs:
         lines.append("| not run yet | | | | | |")
+    if missed:
+        lines += ["", f"**{noticed} of {len(proofs)}** were noticed in time. The others:", ""]
+        for p in missed:
+            key = f"{p['fault']}-{p['variation']}"
+            lines.append(f"- **{p['fault']}:** {MISSED.get(key, 'Not explained yet.')}")
     if days:
         quiet = sum(d["quiet"] for d in days)
         lines += [
@@ -273,6 +287,11 @@ def render_writer(
             f"With the alerts installed, **{quiet} of {len(days)}** healthy days stayed quiet: "
             f"{_link(days[0]['run'])}.",
         ]
+    lines += [
+        "",
+        "The [nine live runs](../demo/recorded/proof) behind release v0.1.0 and its video used the alerts of version 4. "
+        "They are kept apart, because those alerts have been replaced.",
+    ]
     lines += [
         "",
         "## Read this before quoting a number",

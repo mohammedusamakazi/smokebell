@@ -1,0 +1,52 @@
+{
+ "fault": "F09",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106",
+ "app": "docchase",
+ "params": {
+  "share": 1.0
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "Answers need correction, check model accuracy",
+ "alert": "AnswersNeedCorrection",
+ "minutes_after_harm": 11.2,
+ "budget_minutes": 30,
+ "prediction": "BLIND",
+ "harm": {
+  "check": "fields_correct",
+  "needed": 0.3,
+  "measured": 0.8,
+  "minutes_after_start": 1.2
+ },
+ "wrong_documents": 37,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 49,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 5.18755,
+  "tokens per model answer": 59.46153846153846,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 0.0,
+  "age of the oldest running job": 0.0,
+  "share of documents a person had to correct": 0.75,
+  "share of the most common document type": 0.2564102564102564,
+  "documents waiting for a person": 4.0,
+  "actions waiting for a person": 1.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798841282.0130174,
+   "name": "AnswersNeedCorrection",
+   "symptom": "answer_quality",
+   "severity": "ticket",
+   "status": "firing",
+   "summary": "Answers need correction, check model accuracy",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

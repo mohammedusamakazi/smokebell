@@ -133,17 +133,38 @@ The model never saw the last two versions of each failure, and nothing at all ab
 
 | Failure | Version | Result | Alert | After harm | CI run |
 |---|---|---|---|---|---|
-| F10 | As before: one digit changed | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F10 | Two digits changed | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F10 | Three digits changed | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F13 | As before: all expense receipts | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F13 | All bank statements | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F13 | All delivery challans | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F16 | As before | **DETECTED** | JobStuck | 12 min (limit 15) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F16 | Killed twice, two jobs lost | **DETECTED** | JobStuck | 13 min (limit 15) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
-| F16 | Seven minutes later in the day | **DETECTED** | JobStuck | 12 min (limit 15) | [53163118628](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163118628) |
+| F07 | As before: three times the output | **DETECTED** | ModelCostHigh | 9 min (limit 20) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F07 | 2.5 times | **DETECTED** | ModelCostHigh | 11 min (limit 20) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F07 | Five times | **DETECTED** | ModelCostHigh | 7 min (limit 20) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F09 | As before: every answer empty | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F09 | Four in five empty | **DETECTED** | AnswersNeedCorrection | 12 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F09 | Half of them empty | **SILENT** | none | none (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F10 | As before: one digit changed | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F10 | Two digits changed | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F10 | Three digits changed | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F11 | As before: `qwen3:0.6b` | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F11 | `qwen3:1.7b` | **DETECTED** | AnswersNeedCorrection | 13 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F11 | `gemma3:1b` | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F13 | As before: all expense receipts | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F13 | All bank statements | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F13 | All delivery challans | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F14 | As before: each answer five times | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F14 | Three times | **DETECTED** | AnswersNeedCorrection | 11 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F14 | Twenty times | **DETECTED** | AnswersNeedCorrection | 10 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F16 | As before | **DETECTED** | JobsStuck | 13 min (limit 15) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F16 | Killed twice, two jobs lost | **DETECTED** | JobsStuck | 13 min (limit 15) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| F16 | Seven minutes later in the day | **DETECTED** | JobsStuck | 13 min (limit 15) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| U01 | Never shown: Model freezes now and then | **SILENT** | none | none (limit 20) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
+| U02 | Never shown: Decimal point moved | **DETECTED** | AnswersNeedCorrection | 13 min (limit 30) | [53204137106](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106) |
 
-With the alerts installed, **6 of 6** healthy days stayed quiet: [53163124459](https://github.com/mohammedusamakazi/smokebell/actions/runs/53163124459).
+**21 of 23** were noticed in time. The others:
+
+- **F09:** The share of corrected documents reached 51% for a moment. The alert needs more than 50% for five minutes, so a failure that spoils half of the answers stays just below it.
+- **U01:** The model froze for two minutes in every ten, so its answers took 8 seconds on average. The starter alert for slow answers waits for 15, and no written alert watches speed. This gap is open.
+
+With the alerts installed, **6 of 6** healthy days stayed quiet: [53204146015](https://github.com/mohammedusamakazi/smokebell/actions/runs/53204146015).
+
+The [nine live runs](../demo/recorded/proof) behind release v0.1.0 and its video used the alerts of version 4. They are kept apart, because those alerts have been replaced.
 
 ## Read this before quoting a number
 - 5 failures to write for, one app, one model, five rounds each.

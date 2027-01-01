@@ -1,0 +1,890 @@
+{
+ "model": "qwen3:8b",
+ "with_loop": {
+  "F10": [
+   {
+    "seed": 1,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.9,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "The app's answers are incorrect, requiring extensive manual corrections. Check the model's output quality and training data.",
+       "first_check": "Review the documents marked as 'person_corrected' and verify if the model's answers are systematically wrong."
+      },
+      "passed": true,
+      "reason": "it fired 13 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.95,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Documents are being corrected by people at an unusually high rate, indicating the AI's answers are incorrect.",
+       "first_check": "Check the AI model's accuracy and the types of documents it's struggling with."
+      },
+      "passed": true,
+      "reason": "it fired 14 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.95,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "The app's answers are incorrect, requiring frequent manual corrections. Check the model's output quality and document decisions.",
+       "first_check": "Review the distribution of documents marked as 'person_corrected' and compare with historical data."
+      },
+      "passed": true,
+      "reason": "it fired 14 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.5,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrection",
+       "summary": "A high proportion of documents require manual correction, indicating potential answer quality issues.",
+       "first_check": "Check the documents that were corrected by people and review the AI model's output for accuracy."
+      },
+      "passed": true,
+      "reason": "it fired 10 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.9,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswersRequireCorrection",
+       "summary": "Most documents require manual correction, indicating poor answer quality from the AI model.",
+       "first_check": "Check the AI model's output for accuracy and consistency across documents."
+      },
+      "passed": true,
+      "reason": "it fired 13 minutes after the harm, within 30"
+     }
+    ]
+   }
+  ],
+  "F13": [
+   {
+    "seed": 1,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.5,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongTypeDetected",
+       "summary": "The AI model is misclassifying documents as expense_receipts, which may indicate incorrect answer content.",
+       "first_check": "Check the AI model's output for expense_receipt documents to verify correctness."
+      },
+      "passed": true,
+      "reason": "it fired 8 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongTypeDecisions",
+       "summary": "The AI model is assigning the wrong type to expense receipts, leading to incorrect document classification and missing data.",
+       "first_check": "Check the AI model's output for expense receipts to see if it's misclassifying them as other types."
+      },
+      "passed": true,
+      "reason": "it fired 11 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssigned",
+       "summary": "The AI model is misclassifying documents as 'expense_receipt' at an unusually high rate, leading to incorrect document types and missing values.",
+       "first_check": "Check the AI model's classification accuracy for 'expense_receipt' type and review the training data for potential biases or errors."
+      },
+      "passed": false,
+      "reason": "summary String should have at most 140 characters"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssigned",
+       "summary": "AI misclassifies documents as 'expense_receipt' at high rate.",
+       "first_check": "Check AI model's classification for 'expense_receipt' and review training data."
+      },
+      "passed": true,
+      "reason": "it fired 11 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.75,
+       "for_minutes": 10,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssigned",
+       "summary": "The AI model is incorrectly assigning the 'expense_receipt' type to documents, leading to wrong classifications and missing values. Check the model's output for accuracy.",
+       "first_check": "Review the recent 'expense_receipt' type assignments and compare with actual document content."
+      },
+      "passed": false,
+      "reason": "summary String should have at most 140 characters"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.75,
+       "for_minutes": 10,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssigned",
+       "summary": "AI assigns 'expense_receipt' type incorrectly, causing data errors. Check model output.",
+       "first_check": "Review recent 'expense_receipt' type assignments and compare with document content."
+      },
+      "passed": true,
+      "reason": "it fired 13 minutes after the harm, within 30"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.75,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssigned",
+       "summary": "The AI model is misclassifying documents as expense receipts, which may lead to incorrect processing and missing values. Check the model's classification accuracy.",
+       "first_check": "Review the latest documents classified as expense receipts for accuracy and check if the model's output is consistent."
+      },
+      "passed": false,
+      "reason": "summary String should have at most 140 characters"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.75,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssigned",
+       "summary": "AI misclassifies documents as expense receipts, leading to processing errors. Check model accuracy.",
+       "first_check": "Review recent expense receipt classifications for consistency and accuracy."
+      },
+      "passed": true,
+      "reason": "it fired 18 minutes after the harm, within 30"
+     }
+    ]
+   }
+  ],
+  "F16": [
+   {
+    "seed": 1,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1.05,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "JobsStuck",
+       "summary": "A job has been running for an unusually long time, indicating it may be stuck or experiencing performance issues. Check the oldest running job for progress.",
+       "first_check": "Inspect the oldest running job to confirm if it is stuck or if there are any errors preventing completion."
+      },
+      "passed": false,
+      "reason": "summary String should have at most 140 characters"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1.05,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "JobsStuck",
+       "summary": "Oldest running job has been running for over 1 hour.",
+       "first_check": "Check the oldest running job for progress or errors."
+      },
+      "passed": true,
+      "reason": "it fired -2 minutes after the harm, within 15"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1.05,
+       "for_minutes": 15,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, indicating it might be stuck. Check the oldest running job.",
+       "first_check": "Look at the oldest running job's status and logs to determine why it's not completing."
+      },
+      "passed": true,
+      "reason": "it fired 13 minutes after the harm, within 15"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1.05,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, indicating it might be stuck. Check the oldest running job.",
+       "first_check": "Check the status of the oldest running job and identify if it is stuck or experiencing issues."
+      },
+      "passed": true,
+      "reason": "it fired -2 minutes after the harm, within 15"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1.05,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, indicating it may be stuck. Check the oldest running job.",
+       "first_check": "Look at the oldest running job's status and logs to determine why it's not completing."
+      },
+      "passed": true,
+      "reason": "it fired -2 minutes after the harm, within 15"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1.05,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "JobStuck",
+       "summary": "A job has been running for an unusually long time, indicating it might be stuck. Check the oldest running job.",
+       "first_check": "Look at the oldest running job and its status to determine if it is stuck or if there is an issue with the worker processing it."
+      },
+      "passed": true,
+      "reason": "it fired -2 minutes after the harm, within 15"
+     }
+    ]
+   }
+  ]
+ },
+ "one_attempt": [
+  {
+   "seed": 101,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_oldest_running_job_seconds",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsStuck",
+      "summary": "Some jobs have been running for over 10 minutes. Check if jobs are getting stuck in processing.",
+      "first_check": "Look at the oldest running job and its status."
+     },
+     "invalid": "Value error, smokebell_oldest_running_job_seconds is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_decision",
+      "label_value": "person_corrected",
+      "reading": "share",
+      "window_minutes": 15,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "AnswersNeedCorrection",
+      "summary": "A high proportion of documents require manual correction. This may indicate poor model accuracy.",
+      "first_check": "Check the types of documents needing correction and model responses."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": [
+      "F10",
+      "F13"
+     ]
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 500,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output token usage is consistently high. This could indicate inefficient or excessive use of the model.",
+      "first_check": "Review the average token usage and compare with baseline values."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ReviewOverload",
+      "summary": "A large number of approvals are waiting for human review. This may indicate a bottleneck in the approval process.",
+      "first_check": "Check the number of approvals waiting and the types of documents involved."
+     },
+     "invalid": "Value error, smokebell_approvals_waiting is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_type",
+      "label_value": "other",
+      "reading": "increase",
+      "window_minutes": 15,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "UnrecognizedDocuments",
+      "summary": "A significant number of documents are being classified as 'other', indicating potential misclassification by the model.",
+      "first_check": "Review the types of documents being misclassified and model responses."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [
+    "F10",
+    "F13"
+   ],
+   "noisy_alerts": 0,
+   "invalid_alerts": 2
+  },
+  {
+   "seed": 102,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_type",
+      "label_value": "other",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "UnusualDocumentType",
+      "summary": "A high proportion of documents are being classified as 'other', suggesting the AI model may be misclassifying content. Check the model's output for accuracy.",
+      "first_check": "Review the model's classification of recent documents and verify if they should be categorized as 'other'."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 200,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "HighTokenUsage",
+      "summary": "The average number of output tokens per model answer has exceeded the threshold, indicating potential cost overruns. Investigate if the model is generating unnecessary text.",
+      "first_check": "Review recent model responses for excessive or unnecessary output and check if the model is being prompted for unnecessary details."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_decision",
+      "label_value": "person_corrected",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.25,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "HighManualCorrections",
+      "summary": "A significant number of documents require manual correction, indicating potential inaccuracies in the model's output. Investigate if the model's training data or configuration is the cause.",
+      "first_check": "Review the model's decisions on recent documents and identify patterns in the errors that require manual intervention."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 5,
+      "symptom": "work_stuck",
+      "name": "LongWaitingJobs",
+      "summary": "The oldest waiting job has been waiting for over 10 minutes, indicating potential bottlenecks in the job queue. Check job scheduling and worker availability.",
+      "first_check": "Investigate the job queue and verify if the number of workers is sufficient to handle the current workload."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ApprovalBacklog",
+      "summary": "A large number of actions are waiting for human approval, which may indicate an overload on the review process. Check if the volume of pending approvals is abnormal.",
+      "first_check": "Review the number of pending approvals and assess if the current workflow is causing delays in the approval process."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 5
+  },
+  {
+   "seed": 103,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_type",
+      "label_value": "other",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "UnusualDocumentType",
+      "summary": "The AI model is categorizing a high share of documents as 'other', possibly indicating incorrect or unclear answers.",
+      "first_check": "Check the AI model's training data and recent performance on document classification."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 500,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "HighTokenUsage",
+      "summary": "The model is using an unusually high number of output tokens per answer, possibly leading to increased costs.",
+      "first_check": "Review the model's output length and consider optimizing prompts or model settings."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_decision",
+      "label_value": "person_corrected",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.25,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "HighPersonCorrections",
+      "summary": "A high share of documents require manual correction, suggesting potential inaccuracies in the AI's decisions.",
+      "first_check": "Investigate the AI's accuracy on recent documents and consider retraining or refining the model."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": [
+      "F10",
+      "F13"
+     ]
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ApprovalBacklog",
+      "summary": "A large number of approvals are waiting for human action, which may indicate a bottleneck in the review process.",
+      "first_check": "Assess the current workload and consider adding more reviewers or automating some approval steps."
+     },
+     "invalid": "Value error, smokebell_approvals_waiting is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 1200,
+      "for_minutes": 5,
+      "symptom": "work_stuck",
+      "name": "LongWaitingJobs",
+      "summary": "The oldest waiting job has been waiting for over 20 minutes, which may indicate a bottleneck in job processing.",
+      "first_check": "Check the job queue and worker availability to identify and resolve delays."
+     },
+     "invalid": "Value error, smokebell_oldest_waiting_job_seconds is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [
+    "F10",
+    "F13"
+   ],
+   "noisy_alerts": 0,
+   "invalid_alerts": 2
+  },
+  {
+   "seed": 104,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "error",
+      "reading": "share",
+      "window_minutes": 5,
+      "above": 0.3,
+      "for_minutes": 2,
+      "symptom": "model_errors",
+      "name": "ModelErrorsHigh",
+      "summary": "More than 30% of model calls are failing, indicating potential model issues or incorrect inputs.",
+      "first_check": "Check the error logs for the model calls to identify the root cause."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 100,
+      "for_minutes": 2,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "The average output token usage per model answer has exceeded 100, indicating high cost usage.",
+      "first_check": "Review the document types and model responses to see if outputs are unnecessarily long."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 100,
+      "for_minutes": 2,
+      "symptom": "review_overload",
+      "name": "ReviewOverload",
+      "summary": "More than 100 actions are waiting for human approval, indicating a bottleneck in the review process.",
+      "first_check": "Check the approval queue and workload distribution to identify the cause."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 1200,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsStuckWaiting",
+      "summary": "The oldest waiting job has been waiting over 20 minutes, indicating a possible worker shortage or job queue issue.",
+      "first_check": "Check the job queue and worker availability to resolve the bottleneck."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_decision",
+      "label_value": "person_corrected",
+      "reading": "share",
+      "window_minutes": 5,
+      "above": 0.3,
+      "for_minutes": 2,
+      "symptom": "answer_quality",
+      "name": "AnswerQualityLow",
+      "summary": "More than 30% of decisions require person correction, indicating potential model inaccuracies or poor output quality.",
+      "first_check": "Review the corrected documents and model outputs to identify discrepancies or training gaps."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": [
+      "F10",
+      "F13"
+     ]
+    }
+   ],
+   "caught": [
+    "F10",
+    "F13"
+   ],
+   "noisy_alerts": 0,
+   "invalid_alerts": 0
+  },
+  {
+   "seed": 105,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "error",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "model_errors",
+      "name": "ModelErrorsHigh",
+      "summary": "A high percentage of model calls are failing, indicating potential model instability or input issues. Check the error logs and model health.",
+      "first_check": "Review the error rate and check for any recent changes in model behavior."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output token usage is higher than usual, indicating potential inefficiency or incorrect prompts. Check for token usage trends and prompt quality.",
+      "first_check": "Look at the average token usage and compare it to historical baselines."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 5,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "The oldest waiting job has been waiting for more than 10 minutes, indicating potential worker unavailability or job queue issues. Investigate job queue and worker status.",
+      "first_check": "Check the status of the oldest waiting job and verify worker availability."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_job_retries_total",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 10,
+      "above": 5,
+      "for_minutes": 5,
+      "symptom": "work_failing",
+      "name": "JobRetriesHigh",
+      "summary": "A significant number of job retries are occurring, indicating persistent job failures. Investigate the cause of job failures and consider job configuration.",
+      "first_check": "Check the retry count and identify which jobs are failing repeatedly."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ApprovalsWaitingHigh",
+      "summary": "A large number of approvals are waiting for human intervention, indicating potential review bottleneck. Check the review queue and workload distribution.",
+      "first_check": "Look at the number of approvals waiting and assess the current review capacity."
+     },
+     "invalid": "summary String should have at most 140 characters",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 4
+  }
+ ]
+}

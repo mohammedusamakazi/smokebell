@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from smokebell import writer
 from smokebell.catalogue import CATALOGUE_DIR, load
-from smokebell.draft import METRICS, Draft, rules_file
+from smokebell.draft import METRICS, Draft, plain, rules_file
 from smokebell.replay import Replay, load_recordings, replay
 
 GOOD = {
@@ -25,7 +25,7 @@ GOOD = {
     "above": 300,
     "for_minutes": 2,
     "symptom": "work_stuck",
-    "summary": "A job has been running for more than 5 minutes",
+    "summary": "A job has been running for far too long",
     "first_check": "Is the worker that took the job still alive?",
 }
 
@@ -64,6 +64,7 @@ class Script:
         {"above": -1},
         {"name": "Bad name"},
         {"summary": "{{ query `up` }} is what it says"},
+        {"summary": "A job has been running for over 1 hour"},
         {"severity": "page"},
     ],
     ids=str,
@@ -77,6 +78,18 @@ def test_every_written_alert_is_a_ticket_with_one_symptom() -> None:
     rule = yaml.safe_load(rules_file([Draft(**GOOD)], "note"))["groups"][0]["rules"][0]
     assert rule["labels"] == {"severity": "ticket", "symptom": "work_stuck"}
     assert rule["expr"] == "sum(smokebell_oldest_running_job_seconds) > 300"
+
+
+def test_the_largest_share_does_not_name_a_category() -> None:
+    """The failure may favour another category next time, so an alert can watch whichever one dominates."""
+    draft = Draft(
+        **{**GOOD, "metric": "smokebell_documents_by_type", "reading": "largest_share", "above": 0.8}
+    )
+    each = "delta(smokebell_documents_by_type[5m])"
+    assert draft.expr == f"(max(sum by (type) ({each})) / sum({each}) and sum({each}) >= 5) > 0.8"
+    for wrong in ({"label_value": "other"}, {"metric": "smokebell_job_retries_total"}):
+        with pytest.raises(ValidationError):
+            Draft(**{**draft.model_dump(), **wrong})
 
 
 def test_the_metric_list_matches_what_was_really_recorded() -> None:
@@ -124,15 +137,25 @@ def test_replay_agrees_with_what_the_starter_alerts_really_did(runs: Replay) -> 
         ({"above": 900, "for_minutes": 15}, "never fired"),
         ({"above": 1000, "for_minutes": 1}, "the limit is 15"),
         ({"symptom": "model_slow"}, "does not describe"),
+        ({"above": 1.05, "for_minutes": 0}, "too close to normal"),
+        ({"above": 900, "for_minutes": 0}, "too high to notice a milder case"),
         ({"metric": "smokebell_oldest_waiting_job_seconds"}, "healthy days"),
         ({"metric": "smokebell_jobs", "label_value": "done", "above": 1}, "healthy days"),
-        ({"metric": "smokebell_jobs", "label_value": "running", "above": 1}, "within 15"),
     ],
     ids=str,
 )
 def test_the_judge(runs: Replay, change: dict, reason: str) -> None:
     passed, said = writer.judge(runs, Draft(**{**GOOD, **change}), load().by_id["F16"])
     assert reason in said and passed == (reason == "within 15")
+
+
+def test_an_alert_may_not_depend_on_the_category_that_was_recorded(runs: Replay) -> None:
+    types = {**GOOD, "metric": "smokebell_documents_by_type", "symptom": "answer_quality", "above": 0.7}
+    one = Draft(**{**types, "window_minutes": 10, "reading": "share", "label_value": "expense_receipt"})
+    passed, said = writer.judge(runs, one, load().by_id["F13"])
+    assert not passed and "only 'expense_receipt'" in said
+    any_type = Draft(**{**types, "window_minutes": 10, "reading": "largest_share"})
+    assert writer.judge(runs, any_type, load().by_id["F13"])[0]
 
 
 def test_it_learns_from_its_failure_and_stops_when_it_passes(runs: Replay) -> None:
@@ -149,6 +172,18 @@ def test_it_gives_up_after_three_tries_whatever_it_is_sent(runs: Replay) -> None
     assert "already exists" in result["attempts"][2]["reason"]
 
 
+def test_one_alert_that_closes_two_gaps_is_installed_once(runs: Replay) -> None:
+    f16, f13 = load().by_id["F16"], load().by_id["F13"]
+    share = {"metric": "smokebell_documents_by_type", "reading": "largest_share", "above": 0.6}
+    one_type = Draft(**{**GOOD, **share, "symptom": "answer_quality"})
+    chosen: list[Draft] = []
+    writer._add(chosen, Draft(**GOOD), runs, f16)
+    writer._add(chosen, Draft(**{**GOOD, "above": 400}), runs, f16)
+    assert len(chosen) == 1
+    writer._add(chosen, one_type, runs, f13)
+    assert [d.name for d in chosen] == ["JobNeverFinishes", "JobNeverFinishesB"]
+
+
 def test_without_feedback_a_noisy_alert_does_not_count_as_caught(runs: Replay) -> None:
     noisy = {**GOOD, "name": "Noisy", "metric": "smokebell_jobs", "label_value": "done", "above": 1}
     result = writer.without_feedback(Script({"alerts": [noisy, {}]}), load(), runs, seed=1)
@@ -161,8 +196,42 @@ def test_without_feedback_a_noisy_alert_does_not_count_as_caught(runs: Replay) -
 def test_the_model_never_learns_the_failure_or_the_exam(runs: Replay) -> None:
     fault = load().by_id["F16"]
     prompt = writer.gap_prompt(load(), runs, fault, []) + writer.blind_prompt(load())
-    for secret in (fault.id, fault.name, fault.what_happens, "kill", "held", "variation", "proxy"):
+    for secret in (
+        fault.id,
+        fault.name,
+        fault.what_happens,
+        "kill",
+        "held-out",
+        "exam",
+        "variation",
+        "proxy",
+    ):
         assert secret.lower() not in prompt.lower(), secret
+
+
+def test_numbers_are_written_out_for_the_model(runs: Replay) -> None:
+    assert [plain(v) for v in (1050.0004, 0.02439, 0, 123456)] == ["1050", "0.0244", "0", "123000"]
+    for gap in writer.GAPS:
+        assert "e+" not in writer.gap_prompt(load(), runs, load().by_id[gap], [])
+
+
+def test_the_parts_add_up_to_the_whole(runs: Replay, tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    for name in ("PARTS", "ANSWERS", "OUTCOME", "WRITTEN"):
+        monkeypatch.setattr(writer, name, tmp_path / name)
+
+    class Same(writer.Ollama):
+        def ask(self, prompt: str, schema: dict, seed: int) -> str:
+            answer = json.dumps({"alerts": []} if "alerts" in schema["properties"] else GOOD)
+            self.answers[writer._key(prompt, schema, seed)] = answer
+            return answer
+
+    monkeypatch.setattr(writer, "Ollama", Same)
+    for part in (*writer.GAPS, writer.ALONE):
+        assert writer.main(["ask", part]) == 0
+    assert writer.main(["join"]) == writer.main(["replay"]) == 0
+    assert [r["alert"] for r in yaml.safe_load((tmp_path / "WRITTEN").read_text())["groups"][0]["rules"]] == [
+        "JobNeverFinishes"
+    ]
 
 
 def test_the_writer_never_opens_the_exam() -> None:

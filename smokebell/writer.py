@@ -1,6 +1,7 @@
 """The AI drafts an alert for a failure nobody was told about, and recorded runs decide if it is any good.
 
-    python -m smokebell.writer record    ask the model, and keep its answers (CI, label `run-writer`)
+    python -m smokebell.writer ask F10   ask the model about one failure, or `alone` (CI, label `run-writer`)
+    python -m smokebell.writer join      put the answers together, judge them and write the alerts
     python -m smokebell.writer replay    judge the kept answers again; fails if anything comes out differently
 
 The model is an open one, running in Ollama on the same machine: no key, no cost per call, and nothing leaves
@@ -14,6 +15,7 @@ import hashlib
 import json
 import os
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -22,19 +24,23 @@ import yaml
 from pydantic import ValidationError
 
 from smokebell.catalogue import Catalogue, Fault, load
-from smokebell.draft import METRICS, READINGS, Draft, Kind, Reading, problems, rules_file
+from smokebell.draft import METRICS, READINGS, Draft, Kind, MetricInfo, Reading, plain, problems, rules_file
 from smokebell.replay import Replay, replay
 
 ROOT = Path(__file__).resolve().parent.parent
 ANSWERS = ROOT / "results" / "writer" / "answers.json"
 OUTCOME = ROOT / "results" / "writer" / "outcome.json"
+PARTS = ROOT / "out" / "writer"  # one file of answers for each part of the work
 WRITTEN = ROOT / "rules" / "written.yaml"
 STARTER = ROOT / "rules" / "starter.yaml"
 MODEL = "qwen3:8b"
 APP = "docchase"
-GAPS = ["F16"]  # the failures that were SILENT; a new alert cannot help where nothing is measured
+GAPS = ["F10", "F13", "F16"]  # the failures that no starter alert noticed
+ALONE = "alone"  # the comparison: the model writes alerts with no feedback
 TRIES = 3
 ROUNDS = 5  # a small model varies, so each approach is tried this often
+HELD = 300  # seconds; shorter jumps are left out of what the model is told
+ROOM = 0.25  # a limit keeps this part of the way from normal to the problem free, on both sides
 BLIND_ALERTS = 5  # how many alerts the model may write when it gets no feedback
 
 SYSTEM = (
@@ -44,13 +50,15 @@ SYSTEM = (
 )
 FIELDS = """An alert fires when a reading of one metric stays above a number for some minutes.
 - reading "now": the current value (gauges only)
-- reading "increase": growth over the window (gauges and counters)
-- reading "share": growth of one label value as a part of all, from 0 to 1 (counters only)
+- reading "increase": growth over the window (all but histograms)
+- reading "share": growth of one label value as a part of all growth, from 0 to 1 (counters and totals)
+- reading "largest_share": the same for whichever label value grew most; label_value must be ""
 - reading "average": mean over the window (histograms only)
 - label_value: only series with this value, or "" for all
 - window_minutes: 5 to 30; for_minutes: 0 to 15
 - name: letters only, like QueueTooLong
-- summary: what is wrong, for a person who was just woken up; first_check: the first thing to look at"""
+- summary: what is wrong, for a person who was just woken up; first_check: the first thing to look at.
+  Each is one full sentence of at most 140 characters, without digits"""
 
 
 class Model(Protocol):
@@ -135,19 +143,27 @@ def _probe(metric: str, reading: Reading, label: str) -> Draft:
     )
 
 
+def _readings(info: MetricInfo) -> Iterator[tuple[Reading, str]]:
+    values = [v for found in info.labels.values() for v in found]
+    plain = Reading.AVERAGE if info.kind is Kind.HISTOGRAM else Reading.INCREASE
+    plain = Reading.NOW if info.kind is Kind.GAUGE else plain
+    yield from ((plain, value) for value in values or [""])
+    if values and Reading.SHARE in READINGS[info.kind]:
+        yield from ((Reading.SHARE, value) for value in values)
+        yield Reading.LARGEST_SHARE, ""
+
+
 def observations(runs: Replay, fault: Fault) -> str:
-    """For every metric: its highest value on six healthy days, and while people were being harmed."""
+    """For every metric: the highest value it kept on healthy days, and while people were being harmed."""
     lines = []
     for metric, info in METRICS.items():
-        reading = {Kind.GAUGE: Reading.NOW, Kind.COUNTER: Reading.INCREASE, Kind.HISTOGRAM: Reading.AVERAGE}
-        for label in [v for values in info.labels.values() for v in values] or [""]:
-            probe = _probe(metric, reading[info.kind], label)
-            healthy = max(runs.highest(probe, day) for day in runs.healthy_days)
-            during = runs.highest(probe, fault.id, during_fault=True)
-            lines.append(
-                f"- {metric}{f' {label}' if label else ''} ({reading[info.kind]}): "
-                f"healthy up to {healthy:.4g}, during the problem up to {during:.4g}"
-            )
+        for reading, label in _readings(info):
+            probe = _probe(metric, reading, label)
+            healthy = max(runs.highest(probe, day, held=HELD) for day in runs.healthy_days)
+            during = runs.highest(probe, fault.id, during_fault=True, held=HELD)
+            if healthy == during == 0:
+                continue
+            lines.append(f"- {metric} {label} ({reading}): healthy {plain(healthy)}, problem {plain(during)}")
     return "\n".join(lines)
 
 
@@ -156,7 +172,8 @@ def gap_prompt(catalogue: Catalogue, runs: Replay, fault: Fault, feedback: list[
     text = (
         f"{_common(catalogue)}\nA problem happened and no alert told anybody.\nWhat people noticed: {harm}\n"
         f"An alert must arrive within {fault.budget_minutes} minutes of the first harm.\n\n"
-        f"Highest values seen:\n{observations(runs, fault)}\n\nWrite one alert that would have caught it."
+        "Highest value that each reading kept for 5 minutes, over 10-minute windows, on healthy days "
+        f"and during the problem:\n{observations(runs, fault)}\n\nWrite one alert that would have caught it."
     )
     if feedback:
         attempts = "\n".join(feedback)
@@ -209,14 +226,34 @@ def judge(runs: Replay, draft: Draft, fault: Fault) -> tuple[bool, str]:
         top = max(runs.highest(draft, day) for day in runs.healthy_days)
         return False, (
             f"it fired on {len(noisy)} of {len(runs.healthy_days)} healthy days, "
-            f"where the reading goes up to {top:.4g}"
+            f"where the reading goes up to {plain(top)}"
         )
     passed, reason = runs.verdict(draft, fault)
     if not passed:
         return False, f"{reason}: {runs.timing(draft, fault)}"
+    if METRICS[draft.metric].alike and draft.label_value:
+        return False, (
+            f"it watches only {draft.label_value!r}, but the same problem could show up in any other value"
+        )
+    if wrong := _too_close(runs, draft, fault):
+        return False, wrong
     if runs.misleading(draft, load().faults):
         return False, f"it also fired during a different problem, which is not {draft.symptom!r}"
     return True, reason
+
+
+def _too_close(runs: Replay, draft: Draft, fault: Fault) -> str:
+    """Six quiet days do not show every healthy value, and the next failure may be milder than this one.
+    So a limit just above normal, or just below what was recorded, is refused even if the replay passes."""
+    normal = max(runs.highest(draft, day, held=HELD) for day in runs.healthy_days)
+    problem = runs.highest(draft, fault.id, during_fault=True, held=HELD)
+    room = (problem - normal) * ROOM
+    between = f"healthy days reach {plain(normal)} and the problem {plain(problem)}"
+    if draft.above < normal + room:
+        return f"{draft.above:g} is too close to normal: {between}"
+    if draft.above > problem - room:
+        return f"{draft.above:g} is too high to notice a milder case: {between}"
+    return ""
 
 
 def with_loop(model: Model, catalogue: Catalogue, runs: Replay, fault: Fault, seed: int) -> dict[str, Any]:
@@ -249,7 +286,7 @@ def without_feedback(model: Model, catalogue: Catalogue, runs: Replay, seed: int
     for item in (raw.get("alerts") or [])[:BLIND_ALERTS] if isinstance(raw, dict) else []:
         draft, wrong = read_draft(item, catalogue, taken)
         noisy = runs.false_alarms(draft) if draft else []
-        caught = [g for g in GAPS if draft and runs.verdict(draft, catalogue.by_id[g])[0]]
+        caught = [g for g in GAPS if draft and judge(runs, draft, catalogue.by_id[g])[0]]
         alerts.append({"draft": item, "invalid": wrong, "false_alarms": noisy, "caught": caught})
     usable = [a for a in alerts if not a["invalid"]]
     return {
@@ -268,6 +305,47 @@ def _json(answer: str) -> Any:
         return {}
 
 
+def _add(chosen: list[Draft], draft: Draft, runs: Replay, fault: Fault) -> None:
+    """One alert may close two gaps, and then a second one would only make more noise."""
+    if any(judge(runs, earlier, fault)[0] for earlier in chosen):
+        return
+    while draft.name in {d.name for d in chosen}:
+        draft = draft.model_copy(update={"name": f"{draft.name}B"})
+    chosen.append(draft)
+
+
+def ask_about(model: Model, catalogue: Catalogue, runs: Replay, fault: Fault) -> list[dict[str, Any]]:
+    return [with_loop(model, catalogue, runs, fault, seed) for seed in range(1, ROUNDS + 1)]
+
+
+def ask_alone(model: Model, catalogue: Catalogue, runs: Replay) -> list[dict[str, Any]]:
+    return [without_feedback(model, catalogue, runs, 100 + n) for n in range(1, ROUNDS + 1)]
+
+
+def ask(part: str) -> None:
+    """One part of the work, so that CI can do the parts side by side."""
+    catalogue = load()
+    model = Ollama(os.environ.get("OLLAMA_URL", "http://localhost:11434"))
+    with replay() as runs:
+        if part == ALONE:
+            ask_alone(model, catalogue, runs)
+        else:
+            ask_about(model, catalogue, runs, catalogue.by_id[part])
+    PARTS.mkdir(parents=True, exist_ok=True)
+    (PARTS / f"{part}.json").write_text(json.dumps(model.answers, indent=1) + "\n", encoding="utf-8")
+
+
+def join() -> tuple[dict[str, Any], str]:
+    answers: dict[str, str] = {}
+    for part in (*GAPS, ALONE):
+        answers |= json.loads((PARTS / f"{part}.json").read_text(encoding="utf-8"))
+    outcome, rules = run(Recorded(answers))
+    for path, content in ((ANSWERS, answers), (OUTCOME, outcome)):
+        path.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8")
+    WRITTEN.write_text(rules, encoding="utf-8")
+    return outcome, rules
+
+
 def run(model: Model) -> tuple[dict[str, Any], str]:
     catalogue = load()
     chosen: list[Draft] = []
@@ -275,12 +353,12 @@ def run(model: Model) -> tuple[dict[str, Any], str]:
     with replay() as runs:
         for gap in GAPS:
             fault = catalogue.by_id[gap]
-            loops[gap] = [with_loop(model, catalogue, runs, fault, seed) for seed in range(1, ROUNDS + 1)]
+            loops[gap] = ask_about(model, catalogue, runs, fault)
             # Decided beforehand: the first round that passes is used, not the best-looking one.
             winner = next((r for r in loops[gap] if r["passed"]), None)
             if winner:
-                chosen.append(Draft.model_validate(winner["attempts"][-1]["draft"]))
-        once = [without_feedback(model, catalogue, runs, 100 + n) for n in range(1, ROUNDS + 1)]
+                _add(chosen, Draft.model_validate(winner["attempts"][-1]["draft"]), runs, fault)
+        once = ask_alone(model, catalogue, runs)
     outcome = {"model": MODEL, "with_loop": loops, "one_attempt": once}
     note = "Written by an AI model and passed by recorded runs. Generated: do not edit by hand."
     return outcome, rules_file(chosen, note)
@@ -288,14 +366,16 @@ def run(model: Model) -> tuple[dict[str, Any], str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="smokebell.writer")
-    parser.add_argument("command", choices=["record", "replay"])
-    if parser.parse_args(argv).command == "record":
-        model = Ollama(os.environ.get("OLLAMA_URL", "http://localhost:11434"))
-        outcome, rules = run(model)
-        ANSWERS.parent.mkdir(parents=True, exist_ok=True)
-        for path, content in ((ANSWERS, model.answers), (OUTCOME, outcome)):
-            path.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8")
-        WRITTEN.write_text(rules, encoding="utf-8")
+    parser.add_argument("command", choices=["ask", "join", "replay"])
+    parser.add_argument("part", nargs="?", choices=[*GAPS, ALONE])
+    given = parser.parse_args(argv)
+    if (given.command == "ask") != bool(given.part):
+        parser.error("`ask` needs a part, and nothing else takes one")
+    if given.command == "ask":
+        ask(given.part)
+        return 0
+    if given.command == "join":
+        outcome, rules = join()
     else:
         outcome, rules = run(Recorded(json.loads(ANSWERS.read_text(encoding="utf-8"))))
         if json.loads(OUTCOME.read_text(encoding="utf-8")) != outcome:

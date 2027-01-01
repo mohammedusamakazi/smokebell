@@ -10,6 +10,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from smokebell.draft import FEWEST
+from smokebell.exporter import DOCUMENT_TYPES
+
 Point = tuple[float, float]
 WINDOW = 600.0  # seconds, as in the starter alerts
 MARGIN = 1.25
@@ -50,9 +53,16 @@ def _ratio(top: float, bottom: float) -> float:
     return top / bottom if bottom else 0.0
 
 
+def _share(metrics: Metrics, at: float, name: str, **labels: str) -> float:
+    """Like the share an alert may use: nothing until there are enough items."""
+    total = metrics.growth(at, name)
+    return metrics.growth(at, name, **labels) / total if total >= FEWEST else 0.0
+
+
 CALLS = "smokebell_model_calls_total"
 SECONDS = "gen_ai_client_operation_duration_seconds"
 TOKENS = "gen_ai_client_token_usage"
+DECISIONS, TYPED = "smokebell_documents_by_decision", "smokebell_documents_by_type"
 
 SIGNALS = [
     Signal(
@@ -89,6 +99,16 @@ SIGNALS = [
         "age of the oldest running job",
         frozenset({"work_stuck"}),
         lambda m, t: m.value(t, "smokebell_oldest_running_job_seconds"),
+    ),
+    Signal(
+        "share of documents a person had to correct",
+        frozenset({"answer_quality", "review_overload"}),
+        lambda m, t: _share(m, t, DECISIONS, decision="person_corrected"),
+    ),
+    Signal(
+        "share of the most common document type",
+        frozenset({"answer_quality"}),
+        lambda m, t: max(_share(m, t, TYPED, type=k) for k in DOCUMENT_TYPES),
     ),
     Signal(
         "documents waiting for a person",

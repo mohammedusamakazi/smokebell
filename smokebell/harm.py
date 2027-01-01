@@ -22,6 +22,7 @@ class Item:
     sent: float
     handled: float | None = None  # when the app finished reading it
     fields: dict[str, str] | None = None  # the app's own reading, before anybody corrected it
+    filed_alone: bool = False  # the app filed it without asking anybody
 
 
 def measure(check: Check, items: Sequence[Item], now: float, healthy_seconds: float) -> float | None:

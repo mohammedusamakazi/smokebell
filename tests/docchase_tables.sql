@@ -92,3 +92,28 @@ CREATE TABLE messages (
   UNIQUE (external_id)
 );
 
+CREATE TABLE audit_log (
+  id BIGSERIAL NOT NULL,
+  ts TIMESTAMP WITH TIME ZONE NOT NULL,
+  actor VARCHAR(64) NOT NULL,
+  event VARCHAR(64) NOT NULL,
+  entity VARCHAR(32) NOT NULL,
+  entity_id VARCHAR(64) NOT NULL,
+  data JSON NOT NULL,
+  prev_hash VARCHAR(64) NOT NULL,
+  hash VARCHAR(64) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (hash)
+);
+
+CREATE TABLE corrections (
+  id SERIAL NOT NULL,
+  document_id INTEGER NOT NULL,
+  layout_key VARCHAR(64),
+  field VARCHAR(64) NOT NULL,
+  model_value TEXT,
+  corrected_value TEXT,
+  user_id INTEGER,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+  PRIMARY KEY (id)
+);

@@ -21,7 +21,7 @@ from typing import Any
 import httpx
 
 from smokebell.catalogue import DEFAULT_START_AFTER, Family, Fault
-from smokebell.draft import Draft
+from smokebell.draft import Draft, plain
 
 RECORDINGS = Path(__file__).resolve().parent.parent / "recordings"
 STEP = 15
@@ -127,7 +127,7 @@ class Replay:
         above = [t for t, _ in self._range(draft.expr, recording.fault_started, recording.end)]
         if not above:
             top = self.highest(draft, fault.id, during_fault=True)
-            return f"the reading never went above {draft.above:g}; its highest was {top:.4g}"
+            return f"the reading never went above {draft.above:g}; its highest was {plain(top)}"
         longest = start = previous = above[0]
         best = 0.0
         for at in above:
@@ -158,13 +158,19 @@ class Replay:
             and self.fires(draft, f.id)
         ]
 
-    def highest(self, probe: Draft, name: str, during_fault: bool = False) -> float:
-        """The highest value of what this draft reads, over a day or from the start of a failure."""
+    def highest(self, probe: Draft, name: str, during_fault: bool = False, held: float = 0) -> float:
+        """The highest value of what this draft reads, over a day or from the start of a failure. With `held`,
+        the highest that it kept for that many seconds, which ignores a jump such as the first document."""
         recording = self.recordings[name]
         start = recording.fault_started if during_fault else recording.start
         assert start is not None
-        result = self._range(probe.value, start, recording.end)
-        return max((float(v) for _, v in result if v != "NaN"), default=0.0)
+        points = [
+            (float(at), float(v)) for at, v in self._range(probe.value, start, recording.end) if v != "NaN"
+        ]
+        size = int(held / STEP) + 1
+        windows = (points[i : i + size] for i in range(len(points) - size + 1))
+        kept = (min(v for _, v in w) for w in windows if w[-1][0] - w[0][0] <= held * 1.01)
+        return max(kept, default=0.0)
 
     def _range(self, query: str, start: float, end: float) -> list[tuple[float, str]]:
         params: dict[str, str | float] = {"query": query, "start": start, "end": end, "step": STEP}

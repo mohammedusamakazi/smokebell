@@ -2,6 +2,16 @@
 groups:
 - name: written
   rules:
+  - alert: AnswersNeedCorrection
+    expr: (sum(delta(smokebell_documents_by_decision{decision="person_corrected"}[10m])) / sum(delta(smokebell_documents_by_decision[10m]))
+      and sum(delta(smokebell_documents_by_decision[10m])) >= 5) > 0.5
+    for: 5m
+    labels:
+      severity: ticket
+      symptom: answer_quality
+    annotations:
+      summary: Answers need correction, check quality
+      first_check: Check if answers are wrong
   - alert: JobStuck
     expr: sum(smokebell_oldest_running_job_seconds) > 600
     for: 5m
@@ -9,6 +19,5 @@ groups:
       severity: ticket
       symptom: work_stuck
     annotations:
-      summary: A job has been running for an unusually long time, possibly stuck. Check the job logs and worker
-        status.
-      first_check: Look at the oldest running job and its status to identify if it is stuck or experiencing issues.
+      summary: A job is stuck running. Check oldest running job.
+      first_check: Look at oldest running job duration.

@@ -43,8 +43,24 @@ WAITING = """
     FROM jobs WHERE status = 'queued' AND run_at <= now()"""
 RUNNING = "SELECT id, attempts FROM jobs WHERE status = 'running'"
 DOCUMENTS = "SELECT status, count(*) FROM documents GROUP BY status"
+TYPES = "SELECT doc_type, count(*) FROM documents WHERE status <> 'pending' GROUP BY doc_type"
+# One statement, so that all numbers describe the same moment.
+DECIDED = """
+    SELECT (SELECT count(*) FROM documents
+              WHERE status NOT IN ('pending', 'needs_review', 'unreadable')),
+           (SELECT count(*) FROM audit_log WHERE event = 'document_reviewed'),
+           (SELECT count(DISTINCT document_id) FROM corrections)"""
 PROPOSALS = "SELECT action_type, count(*) FROM proposals WHERE status = 'pending' GROUP BY action_type"
 
+DOCUMENT_TYPES = (
+    "purchase_bill",
+    "sales_invoice",
+    "expense_receipt",
+    "bank_statement",
+    "delivery_challan",
+    "ra_bill",
+    "other",
+)
 JOB_STATUSES = ("queued", "running", "done", "failed")
 DOCUMENT_STATUSES = (
     "pending",
@@ -125,12 +141,38 @@ class DocChaseCollector(Collector):
         for status in DOCUMENT_STATUSES:
             documents.add_metric([status], found.get(status, 0))
         yield documents
+        yield from self._answers()
         waiting = GaugeMetricFamily(
             "smokebell_approvals_waiting", "Actions waiting for a person", labels=["action"]
         )
         for action, count in self._query(PROPOSALS):
             waiting.add_metric([action], count)
         yield waiting
+
+    def _answers(self) -> Iterator[Metric]:
+        """Signs of wrong answers. Each could be right for one document; together they show a pattern.
+
+        Both are gauges, because DocChase can move a document out of review without a recorded check,
+        and a counter that goes down would look like a restart."""
+        types = GaugeMetricFamily(
+            "smokebell_documents_by_type",
+            "Documents read so far, by the type they were given",
+            labels=["type"],
+        )
+        found = {kind: count for kind, count in self._query(TYPES)}
+        for kind in (*DOCUMENT_TYPES, *sorted(set(found) - set(DOCUMENT_TYPES))):
+            types.add_metric([kind], found.get(kind, 0))
+        yield types
+        decided, reviewed, corrected = self._query(DECIDED)[0]
+        outcome = GaugeMetricFamily(
+            "smokebell_documents_by_decision",
+            "Decided documents, by who decided and how",
+            labels=["decision"],
+        )
+        outcome.add_metric(["app_alone"], max(decided - reviewed, 0))
+        outcome.add_metric(["person_agreed"], max(reviewed - corrected, 0))
+        outcome.add_metric(["person_corrected"], corrected)
+        yield outcome
 
     def _oldest_running(self) -> float:
         """DocChase does not store when a job started, so remember when it was first seen running."""

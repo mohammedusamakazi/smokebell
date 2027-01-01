@@ -1,5 +1,7 @@
 # SmokeBell
 
+[![ci](https://github.com/mohammedusamakazi/smokebell/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mohammedusamakazi/smokebell/actions/workflows/ci.yml) [![security](https://github.com/mohammedusamakazi/smokebell/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/mohammedusamakazi/smokebell/actions/workflows/security.yml)
+
 **You test a smoke alarm by pressing the button, not by waiting for a fire.** SmokeBell does that for the alerts
 around an AI service. It causes a known failure in a test copy, checks whether the right alert arrives, drafts the
 missing alert, then causes the failure again to prove the alert works.

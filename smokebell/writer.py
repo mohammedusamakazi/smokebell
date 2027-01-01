@@ -156,9 +156,8 @@ def _readings(info: MetricInfo) -> Iterator[tuple[Reading, str]]:
 
 
 def observations(runs: Replay, fault: Fault) -> str:
-    """For every metric: the highest value it kept on healthy days, and while people were being harmed. What
-    rose most comes first, because a small model overlooks a clear sign at the end of a long list."""
-    lines: list[tuple[float, str]] = []
+    """For every metric: the highest value it kept on healthy days, and while people were being harmed."""
+    lines = []
     for metric, info in METRICS.items():
         for reading, label in _readings(info):
             probe = _probe(metric, reading, label)
@@ -166,11 +165,8 @@ def observations(runs: Replay, fault: Fault) -> str:
             during = runs.highest(probe, fault.id, during_fault=True, held=HELD)
             if healthy == during == 0:
                 continue
-            rise = (during - healthy) / max(during, healthy)
-            lines.append(
-                (rise, f"- {metric} {label} ({reading}): healthy {plain(healthy)}, problem {plain(during)}")
-            )
-    return "\n".join(line for _, line in sorted(lines, key=lambda found: -found[0]))
+            lines.append(f"- {metric} {label} ({reading}): healthy {plain(healthy)}, problem {plain(during)}")
+    return "\n".join(lines)
 
 
 def gap_prompt(catalogue: Catalogue, runs: Replay, fault: Fault, feedback: list[str]) -> str:
@@ -179,8 +175,7 @@ def gap_prompt(catalogue: Catalogue, runs: Replay, fault: Fault, feedback: list[
         f"{_common(catalogue)}\nA problem happened and no alert told anybody.\nWhat people noticed: {harm}\n"
         f"An alert must arrive within {fault.budget_minutes} minutes of the first harm.\n\n"
         "Highest value that each reading kept for 5 minutes, over 10-minute windows, on healthy days "
-        f"and during the problem, with the largest rise first:\n{observations(runs, fault)}\n\n"
-        "Write one alert that would have caught it."
+        f"and during the problem:\n{observations(runs, fault)}\n\nWrite one alert that would have caught it."
     )
     if feedback:
         attempts = "\n".join(feedback)

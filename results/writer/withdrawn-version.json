@@ -1,0 +1,1836 @@
+{
+ "model": "qwen3:8b",
+ "with_loop": {
+  "F07": [
+   {
+    "seed": 1,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 10,
+       "above": 174,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output costs are far higher than usual",
+       "first_check": "Check if the model is generating more tokens than expected"
+      },
+      "passed": false,
+      "reason": "174 is too high to notice a milder case: healthy days reach 62.7 and the problem 174"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.243,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "CostlyPurchaseBills",
+       "summary": "Purchase bills use far more model output than usual",
+       "first_check": "Check if the model is generating more tokens for purchase bills"
+      },
+      "passed": false,
+      "reason": "it fired on 3 of 6 healthy days, where the reading goes up to 0.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.861,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "Too many documents require human approval",
+       "first_check": "Check if the AI is incorrectly flagging documents for review"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 10,
+       "above": 174,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output tokens are far higher than usual",
+       "first_check": "Check if the model is generating more tokens than needed"
+      },
+      "passed": false,
+      "reason": "174 is too high to notice a milder case: healthy days reach 62.7 and the problem 174"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.243,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "PurchaseBillQualityDrop",
+       "summary": "Purchase bills are being handled with lower accuracy",
+       "first_check": "Check if the model is misclassifying purchase bills"
+      },
+      "passed": false,
+      "reason": "it fired on 3 of 6 healthy days, where the reading goes up to 0.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.861,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "A large portion of decisions require human approval",
+       "first_check": "Check if the model is incorrectly flagging documents for review"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 15,
+       "above": 174,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output costs are far higher than usual",
+       "first_check": "Check if the AI model is generating excessive tokens per response"
+      },
+      "passed": false,
+      "reason": "174 is too high to notice a milder case: healthy days reach 62.4 and the problem 175"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 15,
+       "above": 0.243,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostPurchaseBill",
+       "summary": "Model output costs are far higher for purchase bills",
+       "first_check": "Check if the AI model is generating excessive tokens for purchase bills"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 0.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 15,
+       "above": 0.861,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadPersonAgreed",
+       "summary": "Too many documents require person approval",
+       "first_check": "Check if the AI model is misclassifying documents needing review"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": true,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 10,
+       "above": 174,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output per answer is far higher than usual",
+       "first_check": "Check if the AI model is generating more tokens than expected"
+      },
+      "passed": false,
+      "reason": "174 is too high to notice a milder case: healthy days reach 62.7 and the problem 174"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.861,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "Many documents need human approval instead of AI",
+       "first_check": "Check if human review is being overwhelmed"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     },
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 10,
+       "above": 120,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostSpikes",
+       "summary": "Model output per answer is rising sharply",
+       "first_check": "Check if the AI model is generating more tokens than expected"
+      },
+      "passed": true,
+      "reason": "it fired 9 minutes after the harm, within 20"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 10,
+       "above": 174,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output costs are far higher than usual",
+       "first_check": "Check if the model is generating more tokens than needed"
+      },
+      "passed": false,
+      "reason": "174 is too high to notice a milder case: healthy days reach 62.7 and the problem 174"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.243,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "PurchaseBillQuality",
+       "summary": "Purchase bills are being misclassified as other types",
+       "first_check": "Check if purchase bills are being misclassified"
+      },
+      "passed": false,
+      "reason": "it fired on 3 of 6 healthy days, where the reading goes up to 0.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.861,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "Too many documents require human approval",
+       "first_check": "Check if human approvals are being overwhelmed"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     }
+    ]
+   }
+  ],
+  "F10": [
+   {
+    "seed": 1,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 5,
+       "above": 36.9,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrection",
+       "summary": "Answers need correction, check model output",
+       "first_check": "Review documents needing correction"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 36.9; its highest was 22.1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.964,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrection",
+       "summary": "Answers need correction, check model output",
+       "first_check": "Review documents needing correction"
+      },
+      "passed": false,
+      "reason": "0.964 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.98,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrection",
+       "summary": "Answers need correction, check model output",
+       "first_check": "Review documents needing correction"
+      },
+      "passed": false,
+      "reason": "0.98 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 5,
+       "above": 36.9,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong; many need correction",
+       "first_check": "Check if AI model is generating correct outputs"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 36.9; its highest was 22.1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.964,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong; many need correction",
+       "first_check": "Check if AI model is generating correct outputs"
+      },
+      "passed": false,
+      "reason": "0.964 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.98,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong; many need correction",
+       "first_check": "Check if AI model is generating correct outputs"
+      },
+      "passed": false,
+      "reason": "0.98 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 5,
+       "above": 36.9,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong, needing corrections",
+       "first_check": "Check if model answers are correct"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 36.9; its highest was 22.1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.964,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong, needing corrections",
+       "first_check": "Check if model answers are correct"
+      },
+      "passed": false,
+      "reason": "0.964 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.98,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong, needing corrections",
+       "first_check": "Check if model answers are correct"
+      },
+      "passed": false,
+      "reason": "0.98 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 5,
+       "above": 36.9,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrections",
+       "summary": "Answers need corrections. Check model output.",
+       "first_check": "Review recent documents for model errors."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 36.9; its highest was 22.1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.964,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrections",
+       "summary": "Answers need corrections. Check model output.",
+       "first_check": "Review recent documents for model errors."
+      },
+      "passed": false,
+      "reason": "0.964 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.98,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersNeedCorrections",
+       "summary": "Answers need corrections. Check model output.",
+       "first_check": "Review recent documents for model errors."
+      },
+      "passed": false,
+      "reason": "0.98 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 5,
+       "above": 36.9,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong; many need correction",
+       "first_check": "Check if model answers are incorrect"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 36.9; its highest was 22.1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.964,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong; many need correction",
+       "first_check": "Check if model answers are incorrect"
+      },
+      "passed": false,
+      "reason": "0.964 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.98,
+       "for_minutes": 15,
+       "symptom": "answer_quality",
+       "name": "AnswersWrong",
+       "summary": "Answers are wrong; many need correction",
+       "first_check": "Check if model answers are incorrect"
+      },
+      "passed": false,
+      "reason": "0.98 is too high to notice a milder case: healthy days reach 0 and the problem 1"
+     }
+    ]
+   }
+  ],
+  "F13": [
+   {
+    "seed": 1,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Answers are wrong, requiring person corrections",
+       "first_check": "Check AI model output for errors"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading went above 0.75 18 minutes after the first harm and stayed there for 4 minutes; your alert then waits 5 more minutes before it fires"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "model_errors",
+       "name": "ModelErrorsInExpenseReceipts",
+       "summary": "Expense receipts have too many model errors",
+       "first_check": "Check AI model output for expense receipts"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "model_errors",
+       "name": "ModelErrorsInExpenseReceipts",
+       "summary": "Expense receipts have too many model errors",
+       "first_check": "Check AI model output for expense receipts"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Answers are wrong, needing person correction",
+       "first_check": "Check AI model output for errors"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading went above 0.75 18 minutes after the first harm and stayed there for 4 minutes; your alert then waits 5 more minutes before it fires"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "model_errors",
+       "name": "ModelErrorsInExpenseReceipts",
+       "summary": "Expense receipts have too many model errors",
+       "first_check": "Check AI model output for expense receipts"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "model_errors",
+       "name": "ModelErrorsInExpenseReceipts",
+       "summary": "Expense receipts have too many model errors",
+       "first_check": "Check AI model output for expense receipts"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Answers are wrong, requiring corrections",
+       "first_check": "Check if AI model misclassifies documents"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading went above 0.75 18 minutes after the first harm and stayed there for 4 minutes; your alert then waits 5 more minutes before it fires"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "model_errors",
+       "name": "ModelErrorsInExpenseReceipts",
+       "summary": "Expense receipts are misclassified, causing errors",
+       "first_check": "Check if AI model misclassifies expense receipts"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "model_errors",
+       "name": "ModelErrorsInExpenseReceipts",
+       "summary": "Expense receipts are misclassified, causing errors",
+       "first_check": "Check if AI model misclassifies expense receipts"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Answers are wrong, needing corrections.",
+       "first_check": "Check if the AI model is misclassifying documents."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading went above 0.75 18 minutes after the first harm and stayed there for 4 minutes; your alert then waits 5 more minutes before it fires"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Answers are wrong, needing corrections.",
+       "first_check": "Check if the AI model is misclassifying documents."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityDegraded",
+       "summary": "Answers are wrong, needing corrections.",
+       "first_check": "Check if the AI model is misclassifying documents."
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.75,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongDecisions",
+       "summary": "Decisions need correction, content is wrong",
+       "first_check": "Check AI model answers for errors"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading went above 0.75 18 minutes after the first harm and stayed there for 4 minutes; your alert then waits 5 more minutes before it fires"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssignment",
+       "summary": "Expense receipts are misclassified, content is wrong",
+       "first_check": "Check AI model answers for misclassification"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "expense_receipt",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 40,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "WrongTypeAssignment",
+       "summary": "Expense receipts are misclassified, content is wrong",
+       "first_check": "Check AI model answers for misclassification"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 40; its highest was 40"
+     }
+    ]
+   }
+  ],
+  "F16": [
+   {
+    "seed": 1,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck in running state. Check oldest running job.",
+       "first_check": "Check if jobs are hanging and not completing."
+      },
+      "passed": false,
+      "reason": "1050 is too high to notice a milder case: healthy days reach 0 and the problem 1050"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 32.8,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Too many documents need person approval. Check pending approvals.",
+       "first_check": "Check if approvals are piling up and not being handled."
+      },
+      "passed": false,
+      "reason": "it fired on 5 of 6 healthy days, where the reading goes up to 97.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.872,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Too many documents need person approval. Check pending approvals.",
+       "first_check": "Check if approvals are piling up and not being handled."
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck in running state. Check oldest running job.",
+       "first_check": "Check if any jobs are running indefinitely."
+      },
+      "passed": false,
+      "reason": "1050 is too high to notice a milder case: healthy days reach 0 and the problem 1050"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 32.8,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Review overload: person_agreed actions are decreasing. Check pending reviews.",
+       "first_check": "Check if approvals are stuck or if there's a drop in person_agreed actions."
+      },
+      "passed": false,
+      "reason": "it fired on 5 of 6 healthy days, where the reading goes up to 97.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 0,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "WorkStuckCorrected",
+       "summary": "Work is stuck in correction state. Check person_corrected actions.",
+       "first_check": "Check if corrections are stuck or if there's a drop in person_corrected actions."
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 1.03"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck in running state. Check job logs.",
+       "first_check": "Look at oldest running job duration."
+      },
+      "passed": false,
+      "reason": "1050 is too high to notice a milder case: healthy days reach 0 and the problem 1050"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.872,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Too many documents need person approval. Check pending approvals.",
+       "first_check": "Check share of person_agreed decisions."
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck in running state. Check job logs.",
+       "first_check": "Look at oldest running job duration."
+      },
+      "passed": false,
+      "reason": "it fired 20 minutes after the harm; the limit is 15: the reading went above 1050 14 minutes after the first harm and stayed there for 5 minutes; your alert then waits 5 more minutes before it fires"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck in running state. Check job logs.",
+       "first_check": "Look for stuck jobs in the system."
+      },
+      "passed": false,
+      "reason": "1050 is too high to notice a milder case: healthy days reach 0 and the problem 1050"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 10,
+       "above": 0.872,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Too many documents need human approval. Check approval queue.",
+       "first_check": "Check the number of pending approvals."
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck in running state. Check job logs.",
+       "first_check": "Look for stuck jobs in the system."
+      },
+      "passed": false,
+      "reason": "1050 is too high to notice a milder case: healthy days reach 0 and the problem 1050"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "smokebell_oldest_running_job_seconds",
+       "label_value": "",
+       "reading": "now",
+       "window_minutes": 5,
+       "above": 1050,
+       "for_minutes": 0,
+       "symptom": "work_stuck",
+       "name": "JobsStuck",
+       "summary": "Jobs are stuck running; check if workers are offline",
+       "first_check": "Look at oldest running job duration"
+      },
+      "passed": false,
+      "reason": "1050 is too high to notice a milder case: healthy days reach 0 and the problem 1050"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 32.8,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Too many documents need person review; check approval queue",
+       "first_check": "Look at approvals waiting for review"
+      },
+      "passed": false,
+      "reason": "it fired on 5 of 6 healthy days, where the reading goes up to 97.4"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_corrected",
+       "reading": "increase",
+       "window_minutes": 10,
+       "above": 1.03,
+       "for_minutes": 5,
+       "symptom": "work_stuck",
+       "name": "WorkStuck",
+       "summary": "Work is stuck needing correction; check if documents are stuck",
+       "first_check": "Look at documents needing correction"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 1.03; its highest was 0"
+     }
+    ]
+   }
+  ],
+  "F18": [
+   {
+    "seed": 1,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 5,
+       "above": 58.4,
+       "for_minutes": 10,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output tokens are unusually high",
+       "first_check": "Check if document types are misclassified"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 75"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.81,
+       "for_minutes": 10,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "Too many documents need person approval",
+       "first_check": "Check if approvals are stuck or misclassified"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 0.81; its highest was 0.81"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.227,
+       "for_minutes": 10,
+       "symptom": "work_stuck",
+       "name": "WorkStuckOnPurchaseBills",
+       "summary": "Purchase bills are stuck in processing",
+       "first_check": "Check if workers are overwhelmed or jobs are failing"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 0.4"
+     }
+    ]
+   },
+   {
+    "seed": 2,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 5,
+       "above": 58.4,
+       "for_minutes": 10,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output tokens are unusually high",
+       "first_check": "Check if token usage is higher than usual"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 75"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.81,
+       "for_minutes": 10,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadLow",
+       "summary": "Person approvals are dropping below normal levels",
+       "first_check": "Check if approvals are lower than usual"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 0.81; its highest was 0.81"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.227,
+       "for_minutes": 10,
+       "symptom": "answer_quality",
+       "name": "AnswerQualityPurchaseBill",
+       "summary": "Purchase bill answers are unusually low",
+       "first_check": "Check if purchase bill answers are lower than usual"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 0.4"
+     }
+    ]
+   },
+   {
+    "seed": 3,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 15,
+       "above": 58.4,
+       "for_minutes": 5,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output costs are unusually high",
+       "first_check": "Check if token usage is higher than usual"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 75"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 15,
+       "above": 0.81,
+       "for_minutes": 5,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "Many documents need human approval",
+       "first_check": "Check if approvals are piling up"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 1"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 15,
+       "above": 0.227,
+       "for_minutes": 5,
+       "symptom": "answer_quality",
+       "name": "PurchaseBillQualityDegraded",
+       "summary": "Purchase bills are being misclassified",
+       "first_check": "Check if purchase bills are being misclassified"
+      },
+      "passed": false,
+      "reason": "it fired on 6 of 6 healthy days, where the reading goes up to 0.4"
+     }
+    ]
+   },
+   {
+    "seed": 4,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 5,
+       "above": 58.4,
+       "for_minutes": 10,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output costs are unusually high",
+       "first_check": "Check recent token usage for unusual spikes"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 75"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.81,
+       "for_minutes": 10,
+       "symptom": "review_overload",
+       "name": "ReviewOverloadDetected",
+       "summary": "Too many documents need human approval",
+       "first_check": "Check pending approvals and review workload"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 0.81; its highest was 0.81"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "increase",
+       "window_minutes": 5,
+       "above": 5.13,
+       "for_minutes": 10,
+       "symptom": "work_failing",
+       "name": "WorkFailingPurchaseBill",
+       "summary": "Purchase bills are repeatedly failing to process",
+       "first_check": "Check failed purchase bill processing and job retries"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 15.8"
+     }
+    ]
+   },
+   {
+    "seed": 5,
+    "passed": false,
+    "attempts": [
+     {
+      "draft": {
+       "metric": "gen_ai_client_token_usage",
+       "label_value": "",
+       "reading": "average",
+       "window_minutes": 5,
+       "above": 58.4,
+       "for_minutes": 10,
+       "symptom": "model_cost",
+       "name": "ModelCostHigh",
+       "summary": "Model output tokens are far higher than usual",
+       "first_check": "Check if the model is generating more tokens than expected"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 75"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_decision",
+       "label_value": "person_agreed",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.81,
+       "for_minutes": 10,
+       "symptom": "review_overload",
+       "name": "ReviewOverload",
+       "summary": "Too many documents need person approval",
+       "first_check": "Check if approvals are piling up"
+      },
+      "passed": false,
+      "reason": "it never fired while people were being harmed: the reading never went above 0.81; its highest was 0.81"
+     },
+     {
+      "draft": {
+       "metric": "smokebell_documents_by_type",
+       "label_value": "purchase_bill",
+       "reading": "share",
+       "window_minutes": 5,
+       "above": 0.227,
+       "for_minutes": 10,
+       "symptom": "work_failing",
+       "name": "WorkFailingPurchaseBill",
+       "summary": "Too many purchase bills are failing to be processed",
+       "first_check": "Check if purchase bills are consistently failing"
+      },
+      "passed": false,
+      "reason": "it fired on 1 of 6 healthy days, where the reading goes up to 0.4"
+     }
+    ]
+   }
+  ]
+ },
+ "one_attempt": [
+  {
+   "seed": 101,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "error",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "model_errors",
+      "name": "ModelErrorRateHigh",
+      "summary": "Model error rate is high. Check model health and logs.",
+      "first_check": "Review recent model error logs."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output tokens are unusually high. Check token usage.",
+      "first_check": "Review recent token usage metrics."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents",
+      "label_value": "pending",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 1000,
+      "for_minutes": 10,
+      "symptom": "review_overload",
+      "name": "PendingDocumentsHigh",
+      "summary": "Many documents are pending review. Check review queue.",
+      "first_check": "Check pending document count."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 10,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "Jobs are waiting too long for a worker. Check worker availability.",
+      "first_check": "Check oldest waiting job duration."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H3"
+     ],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_decision",
+      "label_value": "person_corrected",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.2,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "PersonCorrectedHigh",
+      "summary": "Many answers need correction. Check answer quality.",
+      "first_check": "Review recent corrected document logs."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 1,
+   "invalid_alerts": 0
+  },
+  {
+   "seed": 102,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "error",
+      "reading": "share",
+      "window_minutes": 5,
+      "above": 0.2,
+      "for_minutes": 2,
+      "symptom": "model_errors",
+      "name": "ModelErrorsHigh",
+      "summary": "Model calls are failing at a high rate. Check model health.",
+      "first_check": "Review model error logs and health checks."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 500,
+      "for_minutes": 2,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output tokens are unusually high. Check for cost spikes.",
+      "first_check": "Review token usage and model response length."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "Jobs are waiting longer than expected. Check worker availability.",
+      "first_check": "Review job queue and worker status."
+     },
+     "invalid": "",
+     "false_alarms": [
+      "H3"
+     ],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 100,
+      "for_minutes": 2,
+      "symptom": "review_overload",
+      "name": "ApprovalsOverloaded",
+      "summary": "Too many approvals are waiting. Check for review bottlenecks.",
+      "first_check": "Review pending approvals and team capacity."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_job_retries_total",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "work_failing",
+      "name": "JobsFailingRepeatedly",
+      "summary": "Jobs are being retried frequently. Check for persistent errors.",
+      "first_check": "Review job logs and error patterns."
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 1,
+   "invalid_alerts": 0
+  },
+  {
+   "seed": 103,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "error",
+      "reading": "share",
+      "window_minutes": 10,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "model_errors",
+      "name": "ModelErrorsHigh",
+      "summary": "Model errors are over 30% of calls, check model reliability.",
+      "first_check": "Check model health and error logs."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 10,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "ModelCostHigh",
+      "summary": "Model output tokens are over 100 on average, check cost efficiency.",
+      "first_check": "Review token usage and model efficiency."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 600,
+      "for_minutes": 5,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "Jobs have waited over 10 minutes, check worker availability.",
+      "first_check": "Check job queue and worker status."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "now",
+      "window_minutes": 5,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ApprovalsOverloaded",
+      "summary": "Over 100 approvals are waiting, check review capacity.",
+      "first_check": "Assess review queue and team workload."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_job_retries_total",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 10,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "work_failing",
+      "name": "JobsFailingRepeatedly",
+      "summary": "Over 100 job retries, check job stability.",
+      "first_check": "Investigate job failures and retry patterns."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 5
+  },
+  {
+   "seed": 104,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_type",
+      "label_value": "other",
+      "reading": "share",
+      "window_minutes": 15,
+      "above": 0.3,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "UnusualDocumentType",
+      "summary": "Unusual document type being processed, possibly incorrect model output",
+      "first_check": "Check if the model is misclassifying document types"
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 10,
+      "for_minutes": 5,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "Jobs are waiting too long for workers, causing delays",
+      "first_check": "Check job queue and worker availability"
+     },
+     "invalid": "Value error, smokebell_oldest_waiting_job_seconds is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents_by_decision",
+      "label_value": "person_corrected",
+      "reading": "share",
+      "window_minutes": 15,
+      "above": 0.2,
+      "for_minutes": 5,
+      "symptom": "answer_quality",
+      "name": "HighManualCorrections",
+      "summary": "High number of manual corrections needed, indicating model errors",
+      "first_check": "Review recent model outputs for accuracy"
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 150,
+      "for_minutes": 5,
+      "symptom": "model_cost",
+      "name": "HighTokenUsage",
+      "summary": "Model is using excessive tokens, increasing costs",
+      "first_check": "Check if model is generating unnecessary content"
+     },
+     "invalid": "",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_approvals_waiting",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 15,
+      "above": 100,
+      "for_minutes": 5,
+      "symptom": "review_overload",
+      "name": "ApprovalBacklog",
+      "summary": "Approval backlog is growing, delaying document processing",
+      "first_check": "Check approval queue and user response times"
+     },
+     "invalid": "Value error, smokebell_approvals_waiting is a gauge, so its reading must be increase or now",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 2
+  },
+  {
+   "seed": 105,
+   "alerts": [
+    {
+     "draft": {
+      "metric": "smokebell_model_calls_total",
+      "label_value": "error",
+      "reading": "share",
+      "window_minutes": 5,
+      "above": 0.2,
+      "for_minutes": 2,
+      "symptom": "model_errors",
+      "name": "ModelErrorRateHigh",
+      "summary": "Model errors exceed 20% of calls. Check model health and logs.",
+      "first_check": "Review error logs for model failures."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "gen_ai_client_token_usage",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 500,
+      "for_minutes": 2,
+      "symptom": "model_cost",
+      "name": "ModelTokenUsageHigh",
+      "summary": "Model output tokens exceed 500 per answer. Check for inefficiency.",
+      "first_check": "Review token usage patterns and model efficiency."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_documents",
+      "label_value": "needs_review",
+      "reading": "share",
+      "window_minutes": 5,
+      "above": 0.3,
+      "for_minutes": 2,
+      "symptom": "review_overload",
+      "name": "ReviewWorkOverload",
+      "summary": "More than 30% of documents need review. Check workload and approval process.",
+      "first_check": "Assess document review queue and approval bottlenecks."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_oldest_waiting_job_seconds",
+      "label_value": "",
+      "reading": "average",
+      "window_minutes": 5,
+      "above": 1200,
+      "for_minutes": 2,
+      "symptom": "work_stuck",
+      "name": "JobsWaitingTooLong",
+      "summary": "Jobs wait over 20 minutes for a worker. Check worker availability.",
+      "first_check": "Investigate job queue and worker load."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    },
+    {
+     "draft": {
+      "metric": "smokebell_job_retries_total",
+      "label_value": "",
+      "reading": "increase",
+      "window_minutes": 5,
+      "above": 10,
+      "for_minutes": 2,
+      "symptom": "work_failing",
+      "name": "JobRetriesExcessive",
+      "summary": "Job retries exceed 10 in 5 minutes. Check for persistent failures.",
+      "first_check": "Review job logs for recurring errors."
+     },
+     "invalid": "summary String should match pattern '^[^\\n{}0-9]+$'",
+     "false_alarms": [],
+     "caught": []
+    }
+   ],
+   "caught": [],
+   "noisy_alerts": 0,
+   "invalid_alerts": 5
+  }
+ ]
+}

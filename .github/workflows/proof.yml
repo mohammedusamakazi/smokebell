@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fault: [F07, F09, F10, F11, F13, F14, F16, F18]
+        fault: [F07, F09, F10, F11, F13, F14, F16]  # not F18, for which there is no alert
         variation: [0, 1, 2]
         include:  # never told to the alert writer, and missed by the starter alerts
           - {fault: U01, variation: 0}

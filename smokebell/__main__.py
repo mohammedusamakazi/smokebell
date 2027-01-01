@@ -70,7 +70,10 @@ def _written(catalogue: Catalogue, unseen: dict[str, str]) -> str:
     folder = report.RESULTS / "writer"
     now, *earlier = (
         json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
-        for name in ("outcome", *(f"{n}-version" for n in ("first", "second", "third", "fourth", "fifth")))
+        for name in (
+            "outcome",
+            *(f"{n}-version" for n in ("first", "second", "third", "fourth", "withdrawn")),
+        )
     )
     return report.render_writer(
         catalogue,

@@ -130,12 +130,6 @@ def test_an_alert_written_for_one_failure_notices_others_that_had_not_happened_y
             assert later.verdict(draft, faults[name])[0], name
 
 
-def test_the_reading_that_rose_most_comes_first(runs: Replay) -> None:
-    for fault, metric in (("F18", MISSING), ("F16", "smokebell_oldest_running_job_seconds")):
-        lines = writer.observations(runs, load().by_id[fault]).splitlines()
-        assert metric in " ".join(lines[:3]), lines[:5]
-
-
 def test_nothing_about_the_unseen_failures_reaches_the_model(runs: Replay) -> None:
     assert not [name for name in runs.recordings if name.startswith("U")]
 

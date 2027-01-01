@@ -91,6 +91,11 @@ def render(
         "F11 is SILENT although an alert arrived: the weaker model also gave unusable answers now and then, so "
         "`ModelErrors` came and went. Nothing said that the other answers were wrong.",
         "",
+        "F06 ran twice. The [first run](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) "
+        "stopped after 35 minutes, when items took 1.8 times as long and our limit for harm is 2, although the "
+        "alert had already arrived. Now a run may last 55 minutes once the right alert is there. The limit is the "
+        "same.",
+        "",
         "## Failures that the alert writer is never told about",
         "These four are caused and scored like the others, but are not part of the score above.",
         "",

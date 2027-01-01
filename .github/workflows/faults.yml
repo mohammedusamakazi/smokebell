@@ -35,15 +35,17 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -q -r requirements.txt
+      - name: Use the starter alerts only, because this is the score to beat
+        run: "echo 'groups: []' > rules/written.yaml"
       - name: Start DocChase and the monitoring
         run: testbed/up.sh 360 0 360
       - name: Cause the failure
-        run: python -m testbed.run_fault ${{ matrix.fault }} --out results/${{ matrix.fault }}.json
+        run: python -m testbed.run_fault ${{ matrix.fault }} --out out/${{ matrix.fault }}.json
       - name: Logs on failure
         if: failure()
-        run: mkdir -p results && testbed/compose.sh --profile monitoring logs --no-color > results/stack.log
+        run: mkdir -p out && testbed/compose.sh --profile monitoring logs --no-color > out/stack.log
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: fault-${{ matrix.fault }}
-          path: results/
+          path: out/

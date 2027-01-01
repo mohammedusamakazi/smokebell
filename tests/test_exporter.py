@@ -95,6 +95,32 @@ def test_waiting_work_ignores_jobs_that_are_not_due(owner: psycopg.Connection, r
     assert found['smokebell_jobs{status="queued"}'] == 2
 
 
+def test_who_had_to_decide_and_what_type_it_was(owner: psycopg.Connection, reader_url: str) -> None:
+    statuses = ("accepted", "accepted", "needs_review", "pending", "auto_accepted")
+    for name, status in enumerate(statuses):
+        owner.execute(
+            "INSERT INTO documents (sha256, filename, media_type, path, source, doc_type, route, fields, "
+            "confidence, checks, status) "
+            "VALUES (%s, 'f', 'm', 'p', 's', 'ra_bill', '', '{}', '{}', '{}', %s)",
+            (str(name), status),
+        )
+    for number, event in enumerate(("document_reviewed", "document_reviewed", "shadow_verdict")):
+        owner.execute(
+            "INSERT INTO audit_log (ts, actor, event, entity, entity_id, data, prev_hash, hash) "
+            "VALUES (now(), 'user:x', %s, 'document', '1', '{}', '', %s)",
+            (event, str(number)),
+        )
+    owner.execute("INSERT INTO corrections (document_id, field) VALUES (1, 'a'), (1, 'b')")
+    found = scrape(DocChaseCollector(database(reader_url), lambda: True))
+    assert found['smokebell_documents_by_decision{decision="app_alone"}'] == 1
+    assert found['smokebell_documents_by_decision{decision="person_agreed"}'] == 1
+    assert found['smokebell_documents_by_decision{decision="person_corrected"}'] == 1, (
+        "two fields, one document"
+    )
+    assert found['smokebell_documents_by_type{type="ra_bill"}'] == 4
+    assert found['smokebell_documents_by_type{type="other"}'] == 0
+
+
 def test_a_stuck_job_gets_older_and_a_new_attempt_starts_again(
     owner: psycopg.Connection, reader_url: str
 ) -> None:
@@ -119,6 +145,9 @@ def test_a_stuck_job_gets_older_and_a_new_attempt_starts_again(
         "SELECT fields FROM documents",
         "SELECT filename FROM documents",
         "SELECT payload FROM proposals",
+        "SELECT data FROM audit_log",
+        "SELECT corrected_value FROM corrections",
+        "SELECT actor FROM audit_log",
         "SELECT * FROM messages",
         "INSERT INTO jobs (kind, payload, status, attempts, run_at) VALUES ('x','{}','queued',0,now())",
     ],

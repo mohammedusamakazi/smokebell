@@ -81,13 +81,15 @@ class Office:
         """Notes every document the app has finished reading, with its own reading of it."""
         with self._lock, psycopg.connect(DATABASE, connect_timeout=5) as connection:
             rows = connection.execute(
-                "SELECT filename, fields FROM documents WHERE status <> 'pending' ORDER BY id"
+                "SELECT filename, fields, status FROM documents WHERE status <> 'pending' ORDER BY id"
             ).fetchall()
             now = time.time()
-            for filename, fields in rows:
+            for filename, fields, status in rows:
                 item = self.items.get(filename)
                 if item is not None and item.handled is None:
                     item.handled, item.fields = now, fields
+                    # The staff cannot have touched it yet: they skip what has not been observed.
+                    item.filed_alone = status in ("accepted", "auto_accepted")
 
     @staticmethod
     def jobs(status: str) -> int:

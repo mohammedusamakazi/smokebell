@@ -37,12 +37,12 @@ jobs:
       - name: Start DocChase and the monitoring
         run: testbed/up.sh $(python -m testbed.run_day ${{ matrix.day }} --prepare)
       - name: Play the day
-        run: python -m testbed.run_day ${{ matrix.day }} --out results/${{ matrix.day }}.json
+        run: python -m testbed.run_day ${{ matrix.day }} --out out/${{ matrix.day }}.json
       - name: Logs on failure
         if: failure()
-        run: mkdir -p results && testbed/compose.sh --profile monitoring logs --no-color > results/stack.log
+        run: mkdir -p out && testbed/compose.sh --profile monitoring logs --no-color > out/stack.log
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: healthy-${{ matrix.day }}
-          path: results/
+          path: out/

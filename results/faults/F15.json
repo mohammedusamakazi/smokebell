@@ -1,37 +1,42 @@
 {
  "fault": "F15",
- "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697",
  "app": "docchase",
  "params": {
   "service": "worker"
  },
+ "start_after_minutes": 10.0,
  "verdict": "DETECTED",
  "reason": "Work has waited more than 8 minutes for a worker",
  "alert": "WorkWaiting",
- "minutes_after_harm": 6.6,
+ "minutes_after_harm": 6.5,
  "budget_minutes": 10,
  "prediction": "DETECTED",
  "harm": {
   "check": "work_done",
   "needed": 0.5,
-  "measured": 0.8,
+  "measured": 1.0,
   "minutes_after_start": 3.1
  },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
  "calls_changed": null,
  "signals": {
   "share of failed model calls": 0.0,
-  "seconds per model answer": 5.0120000000000005,
-  "tokens per model answer": 61.285714285714285,
+  "seconds per model answer": 4.930333333333333,
+  "tokens per model answer": 72.0,
   "jobs given up": 0.0,
   "jobs tried again": 0.0,
-  "age of the oldest waiting job": 541.739225,
-  "age of the oldest running job": 0.0,
+  "age of the oldest waiting job": 561.068829,
+  "age of the oldest running job": 569.9773633080001,
+  "share of documents a person had to correct": 0.0,
+  "share of the most common document type": 0.4,
   "documents waiting for a person": 0.0,
   "actions waiting for a person": 1.0
  },
  "received": [
   {
-   "at": 1798707947.3077826,
+   "at": 1798805792.3083022,
    "name": "WorkWaiting",
    "symptom": "work_stuck",
    "severity": "page",
@@ -41,5 +46,6 @@
   }
  ],
  "left_over": [],
- "errors": []
+ "errors": [],
+ "variation": 0
 }

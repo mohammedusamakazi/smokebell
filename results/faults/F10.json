@@ -1,12 +1,13 @@
 {
  "fault": "F10",
- "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697",
  "app": "docchase",
  "params": {
   "digits": 1
  },
- "verdict": "BLIND",
- "reason": "no alert, and no metric showed it",
+ "start_after_minutes": 10.0,
+ "verdict": "SILENT",
+ "reason": "no alert, although this moved: share of documents a person had to correct",
  "alert": null,
  "minutes_after_harm": null,
  "budget_minutes": 30,
@@ -15,21 +16,26 @@
   "check": "fields_correct",
   "needed": 0.5,
   "measured": 1.0,
-  "minutes_after_start": 1.3
+  "minutes_after_start": 1.2
  },
+ "wrong_documents": 144,
+ "wrong_and_filed_alone": 0,
  "calls_changed": 144,
  "signals": {
   "share of failed model calls": 0.0,
-  "seconds per model answer": 5.186350000000001,
-  "tokens per model answer": 59.38461538461539,
+  "seconds per model answer": 5.186624999999999,
+  "tokens per model answer": 59.48717948717949,
   "jobs given up": 0.0,
   "jobs tried again": 0.0,
-  "age of the oldest waiting job": 4.367299,
+  "age of the oldest waiting job": 0.0,
   "age of the oldest running job": 0.0,
-  "documents waiting for a person": 4.0,
-  "actions waiting for a person": 1.0
+  "share of documents a person had to correct": 1.0,
+  "share of the most common document type": 0.2682926829268293,
+  "documents waiting for a person": 5.0,
+  "actions waiting for a person": 2.0
  },
  "received": [],
  "left_over": [],
- "errors": []
+ "errors": [],
+ "variation": 0
 }

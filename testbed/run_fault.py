@@ -22,7 +22,7 @@ from typing import Any
 import httpx
 
 from smokebell.catalogue import START_AFTER, Check, Fault, Params, load, load_held_out, settings
-from smokebell.harm import measure
+from smokebell.harm import has_error, measure
 from smokebell.score import INVALID, score
 from smokebell.signals import Metrics, highest, showing
 from testbed.office import PROXY, WORK, Office, inbox, record, run_url
@@ -161,6 +161,7 @@ class Experiment:
         self.office.close()
 
         metrics = record(began)
+        after = [i for i in self.office.items.values() if started <= i.sent <= ended]
         during = highest(Metrics(metrics), started, ended)
         healthy = json.loads(HEALTHY.read_text(encoding="utf-8"))["highest"]
         moved = showing(self.fault.symptoms, during, healthy)
@@ -184,6 +185,8 @@ class Experiment:
                 "measured": amount,
                 "minutes_after_start": None if harmed is None else round((harmed - started) / 60, 1),
             },
+            "wrong_documents": sum(has_error(i) for i in after if i.fields is not None),
+            "wrong_and_filed_alone": sum(has_error(i) and i.filed_alone for i in after),
             "calls_changed": changed["changed"] if changed else None,
             "signals": during,
             "received": received,

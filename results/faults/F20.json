@@ -1,14 +1,15 @@
 {
  "fault": "F20",
- "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697",
  "app": "docchase",
  "params": {
   "matching": "all"
  },
+ "start_after_minutes": 10.0,
  "verdict": "DETECTED",
  "reason": "Alerts have stopped arriving, so silence no longer means healthy",
  "alert": "HeartbeatMissing",
- "minutes_after_harm": -8.9,
+ "minutes_after_harm": -9.0,
  "budget_minutes": 10,
  "prediction": "SILENT",
  "harm": {
@@ -17,21 +18,25 @@
   "measured": 1.0,
   "minutes_after_start": 12.1
  },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
  "calls_changed": null,
  "signals": {
   "share of failed model calls": 0.0,
-  "seconds per model answer": 5.264999999999986,
-  "tokens per model answer": 66.33333333333333,
+  "seconds per model answer": 4.929666666666662,
+  "tokens per model answer": 72.0,
   "jobs given up": 0.0,
   "jobs tried again": 0.0,
-  "age of the oldest waiting job": 693.777464,
-  "age of the oldest running job": 0.0,
-  "documents waiting for a person": 0.0,
+  "age of the oldest waiting job": 690.207144,
+  "age of the oldest running job": 690.019173577,
+  "share of documents a person had to correct": 0.0,
+  "share of the most common document type": 0.4,
+  "documents waiting for a person": 3.0,
   "actions waiting for a person": 1.0
  },
  "received": [
   {
-   "at": 1798707578.6410244,
+   "at": 1798805408.4451547,
    "name": "HeartbeatMissing",
    "symptom": "monitoring_broken",
    "severity": "page",
@@ -40,24 +45,25 @@
    "source": "watchdog"
   },
   {
-   "at": 1798708113.2106516,
-   "name": "HeartbeatMissing",
-   "symptom": "monitoring_broken",
-   "severity": "page",
-   "status": "resolved",
-   "summary": "Alerts have stopped arriving, so silence no longer means healthy",
-   "source": "watchdog"
-  },
-  {
-   "at": 1798708113.2110467,
+   "at": 1798805947.8342059,
    "name": "WorkWaiting",
    "symptom": "work_stuck",
    "severity": "page",
    "status": "firing",
    "summary": "Work has waited more than 8 minutes for a worker",
    "source": "alertmanager"
+  },
+  {
+   "at": 1798805947.834296,
+   "name": "HeartbeatMissing",
+   "symptom": "monitoring_broken",
+   "severity": "page",
+   "status": "resolved",
+   "summary": "Alerts have stopped arriving, so silence no longer means healthy",
+   "source": "watchdog"
   }
  ],
  "left_over": [],
- "errors": []
+ "errors": [],
+ "variation": 0
 }

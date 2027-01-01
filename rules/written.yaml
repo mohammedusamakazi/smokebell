@@ -2,6 +2,15 @@
 groups:
 - name: written
   rules:
+  - alert: ModelCostHigh
+    expr: sum(rate(gen_ai_client_token_usage_sum[10m])) / sum(rate(gen_ai_client_token_usage_count[10m])) > 120
+    for: 5m
+    labels:
+      severity: ticket
+      symptom: model_cost
+    annotations:
+      summary: Model output costs are far higher than usual
+      first_check: Check the average token usage per answer
   - alert: AnswersNeedCorrection
     expr: (sum(delta(smokebell_documents_by_decision{decision="person_corrected"}[10m])) / sum(delta(smokebell_documents_by_decision[10m]))
       and sum(delta(smokebell_documents_by_decision[10m])) >= 5) > 0.5
@@ -10,14 +19,14 @@ groups:
       severity: ticket
       symptom: answer_quality
     annotations:
-      summary: Answers need correction, check quality
-      first_check: Check if answers are wrong
-  - alert: JobStuck
+      summary: Answers need correction, check model accuracy
+      first_check: Review documents needing correction
+  - alert: JobsStuck
     expr: sum(smokebell_oldest_running_job_seconds) > 600
     for: 5m
     labels:
       severity: ticket
       symptom: work_stuck
     annotations:
-      summary: A job is stuck running. Check oldest running job.
-      first_check: Look at oldest running job duration.
+      summary: Jobs are stuck running. Check oldest running job.
+      first_check: Check oldest running job's status and logs.

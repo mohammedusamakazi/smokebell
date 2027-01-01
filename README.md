@@ -6,15 +6,16 @@
 around an AI service. It causes a known failure in a test copy, checks whether the right alert arrives, drafts the
 missing alert, then causes the failure again to prove the alert works.
 
-> **Status: early development.** SmokeBell has broken a real app in eight ways, found three failures that nobody was
-> told about, and proved new alerts for all three. Twelve more failures and a second app are still to come: see the
-> [roadmap](#roadmap).
+> **Status: early development.** SmokeBell has caused 20 failures in a real app. 18 did real harm, and a fair
+> set of starter alerts missed eight of them. New alerts now notice seven of those eight. A second app and packaging are
+> still to come: see the [roadmap](#roadmap).
 
 ## The demo
 
 https://github.com/user-attachments/assets/5adf0e76-2c25-481b-9dd0-2236644e871a
 
-Two minutes, drawn from two recorded runs. The voice is computer-made.
+Two minutes, drawn from two recorded runs. It was made for v0.1.0, when 8 of the 20 failures had been caused. The voice
+is computer-made.
 [Full quality](https://github.com/mohammedusamakazi/smokebell/releases/download/v0.1.0/smokebell-demo.mp4) · [captions](https://github.com/mohammedusamakazi/smokebell/releases/download/v0.1.0/captions.vtt) · [transcript](https://github.com/mohammedusamakazi/smokebell/releases/download/v0.1.0/transcript.md) · [how it was made, and what is real](demo/README.md)
 
 ## Results
@@ -23,29 +24,33 @@ DocChase v1.1.0 with a fair set of starter alerts, before SmokeBell wrote anythi
 
 | | |
 |---|---|
-| Failures noticed in time | **5 of 8** |
+| Harmful failures noticed in time | **10 of 18** |
 | Healthy days without a false alarm | **6 of 6** |
 
-The three it missed:
+Two of the 20 failures hurt nobody when we caused them, so they do not count. The eight that were missed:
 
-| Failure | What users would have seen | Why nobody was told |
+| Failure | What goes wrong | Noticed now? |
 |---|---|---|
-| Worker dies halfway through a job | A document stuck for good | The metric rose past 22 minutes, but **no alert watched it** |
-| Digits changed in every answer | Every document needs correcting | **Nothing measured it** at first |
-| Every document gets the same category | Documents of the wrong type, with values missing | **Nothing measured it** at first |
+| Changed digits, empty fields, a weaker model, one category for everything, old answers repeated | Wrong answers that look perfectly normal | **Yes**, all five, by one new alert |
+| The model writes three times as much | The bill | **Yes** |
+| A worker dies halfway through a job | A document stuck for good | **Yes** |
+| A metric is renamed | The alerts that use it go blind | **No**, still open |
 
-**Then it closed all three gaps.** We added two counts that show wrong answers, and a free, open model wrote two alerts:
-one for answers that people keep correcting, one for stuck jobs. SmokeBell then caused each failure again, live:
+A free, open model wrote the three new alerts. SmokeBell then caused the failures again, live, with those alerts
+installed:
 
 | | |
 |---|---|
-| The same three failures again | **3 of 3** noticed, after 10 to 12 minutes |
-| Six versions the model never saw | **6 of 6** noticed, after 10 to 13 minutes |
+| The seven failures again | **7 of 7** noticed, after 9 to 13 minutes |
+| Two altered versions of each, never shown to the model | **13 of 14** noticed |
+| Two further failures the model was never told about | **1 of 2** noticed |
 | Six healthy days with the new alerts | **No false alarm** |
 
-The limits are 30 minutes for wrong answers and 15 for stuck work. The path was not straight: the model's early alerts
-were poor, our judge let two of them pass, and a number format in our own prompt misled the model.
-[What we changed, and why](docs/written-alert.md#what-we-changed-on-the-way).
+The two misses: when only half of the answers are empty, the alert stays just below its limit, and a model that freezes
+now and then is not slow enough on average to set anything off.
+
+The path was not straight. The model's early alerts were poor, our judge let two of them pass, and one change to our
+question made the model far worse, so we took it back. [What we changed, and why](docs/written-alert.md#what-we-changed-on-the-way).
 
 These are small numbers on one app with test traffic, and the alert on wrong answers works only where people check
 documents and correct them.
@@ -115,12 +120,12 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 |---|---|---|
 | 0 | Failures, healthy days, time limits, hidden exam, threat model | Done |
 | 1 | [Metrics, starter alerts and an alert inbox](docs/test-environment.md) around DocChase | Done: six healthy days, no false alarm |
-| 2 | Cause failures and publish the [first score](docs/results.md) | Done: 8 of 20 failures |
-| 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for all three missed failures |
-| 4 | [Signs of wrong answers](docs/adr/0006-corrections-show-wrong-answers.md), then the other 12 failures and the second app | Signs of wrong answers done, the rest planned |
+| 2 | Cause failures and publish the [first score](docs/results.md) | Done: all 20 failures, and the four that the AI is never told about |
+| 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for seven of the eight missed failures; a renamed metric is open |
+| 4 | [Signs of wrong answers](docs/adr/0006-corrections-show-wrong-answers.md), then the other 12 failures and the second app | Done for DocChase, the second app is planned |
 | 5 | [Demo video](demo/README.md) and first release, then packaging for other apps | Video and v0.1.0 done, packaging planned |
 
-We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of eight, so the
-work goes on.
+We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of the first
+eight, so the work went on.
 
 MIT licensed. Built by Mohammed Usama Kazi.

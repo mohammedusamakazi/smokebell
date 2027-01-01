@@ -17,6 +17,9 @@ ANSWER = {
 }
 
 
+PAGE = "Extract the fields.\nAsha\nInvoice INV-10099\nmany lines\nof goods\nand services\nTotal 11,800.00"
+
+
 class Clock:
     now = 0.0
 
@@ -46,6 +49,39 @@ def test_wrong_answers_stay_valid() -> None:
     assert digits == {"invoice_number": "INV-10090", "total_amount": "11800.01", "supplier_name": "Asha"}
     assert changed("scale_numbers", {"factor": 100.0})["fields"]["total_amount"] == "1180000.00"
     assert changed("same_category", {"category": "other"})["document_type"] == "other"
+
+
+def test_a_cut_page_loses_only_what_was_on_the_lost_part() -> None:
+    proxy = Proxy(Clock())
+    proxy.start("cut_input", {"keep": 0.5}, minutes=10)
+    answer = {**ANSWER, "fields": {**ANSWER["fields"], "gstin": "misread by the scan"}}
+    fields = json.loads(proxy.after(reply(answer), PAGE)["message"]["content"])["fields"]
+    assert set(fields) == {"invoice_number", "supplier_name", "gstin"}, "a value never on the page is kept"
+
+
+def test_what_the_app_was_given_is_counted() -> None:
+    proxy = Proxy(Clock())
+    proxy.after(reply())
+    proxy.start("more_tokens", {"factor": 3.0}, minutes=10)
+    proxy.after(reply())
+    assert (proxy.answers, proxy.tokens) == (2, 400)
+
+
+def test_another_model_answers_only_while_it_is_swapped_in() -> None:
+    def server(name: str) -> httpx.AsyncClient:
+        def answer(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, json={**reply(), "model": name + json.loads(request.content)["model"]})
+
+        return httpx.AsyncClient(base_url="http://model", transport=httpx.MockTransport(answer))
+
+    body = {"model": "big", "messages": [{"role": "user", "content": "p"}]}
+    with TestClient(create_app(Proxy(), server("standin:"), server("real:"))) as client:
+        assert client.post("/api/chat", json=body).json()["model"] == "standin:big"
+        start = {"action": "swap_model", "params": {"model": "small"}, "minutes": 5}
+        client.post("/control/start", json=start).raise_for_status()
+        assert client.post("/api/chat", json=body).json()["model"] == "real:small"
+        state = client.get("/control/state").json()
+        assert state["running"]["changed"] == 1 and state["answers"] == 2
 
 
 def test_old_answers_are_repeated_then_refreshed() -> None:
@@ -105,12 +141,11 @@ def test_every_version_of_every_proxy_fault_really_does_something() -> None:
         clock.now += 30
         for number in range(60):
             if proxy.before(str(number)) is None:
-                proxy.shorten("some prompt")
                 proxy.extra_seconds(5)
-                proxy.after(reply({**ANSWER, "fields": {**ANSWER["fields"], "n": str(number)}}))
+                proxy.after(reply({**ANSWER, "fields": {**ANSWER["fields"], "n": str(number)}}), PAGE)
         assert proxy.active and proxy.active.changed > 0, (fault.id, change)
         tried += 1
-    assert tried == 14 * 3 - 3 + 2
+    assert tried == 14 * 3 + 2
 
 
 def test_the_service_passes_calls_through_and_breaks_them_on_command() -> None:

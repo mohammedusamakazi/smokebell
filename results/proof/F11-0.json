@@ -1,0 +1,61 @@
+{
+ "fault": "F11",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106",
+ "app": "docchase",
+ "params": {
+  "model": "qwen3:0.6b"
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "Answers need correction, check model accuracy",
+ "alert": "AnswersNeedCorrection",
+ "minutes_after_harm": 11.0,
+ "budget_minutes": 30,
+ "prediction": "BLIND",
+ "harm": {
+  "check": "fields_correct",
+  "needed": 0.2,
+  "measured": 0.6,
+  "minutes_after_start": 1.3
+ },
+ "wrong_documents": 37,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 43,
+ "signals": {
+  "share of failed model calls": 0.15,
+  "seconds per model answer": 4.759657894736842,
+  "tokens per model answer": 99.6470588235294,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 50.32044,
+  "age of the oldest running job": 59.99944213100002,
+  "share of documents a person had to correct": 0.75,
+  "share of the most common document type": 0.2702702702702703,
+  "documents waiting for a person": 7.0,
+  "actions waiting for a person": 2.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798841222.30688,
+   "name": "ModelErrors",
+   "symptom": "model_errors",
+   "severity": "page",
+   "status": "firing",
+   "summary": "More than one model call in ten is failing",
+   "source": "alertmanager"
+  },
+  {
+   "at": 1798841327.0118558,
+   "name": "AnswersNeedCorrection",
+   "symptom": "answer_quality",
+   "severity": "ticket",
+   "status": "firing",
+   "summary": "Answers need correction, check model accuracy",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

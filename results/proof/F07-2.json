@@ -1,0 +1,52 @@
+{
+ "fault": "F07",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106",
+ "app": "docchase",
+ "params": {
+  "factor": 5.0
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "Model output costs are far higher than usual",
+ "alert": "ModelCostHigh",
+ "minutes_after_harm": 7.1,
+ "budget_minutes": 20,
+ "prediction": "SILENT",
+ "harm": {
+  "check": "tokens_per_item",
+  "needed": 2.0,
+  "measured": 4.973,
+  "minutes_after_start": 2.3
+ },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 21,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 22.100319999999996,
+  "tokens per model answer": 256.12,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 213.687997,
+  "age of the oldest running job": 29.999792039999647,
+  "share of documents a person had to correct": 0.0,
+  "share of the most common document type": 0.28,
+  "documents waiting for a person": 2.0,
+  "actions waiting for a person": 1.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798841117.0125637,
+   "name": "ModelCostHigh",
+   "symptom": "model_cost",
+   "severity": "ticket",
+   "status": "firing",
+   "summary": "Model output costs are far higher than usual",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 2
+}

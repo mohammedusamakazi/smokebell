@@ -35,7 +35,9 @@ WRITTEN = ROOT / "rules" / "written.yaml"
 STARTER = ROOT / "rules" / "starter.yaml"
 MODEL = "qwen3:8b"
 APP = "docchase"
-GAPS = ["F10", "F13", "F16"]  # the failures that no starter alert noticed
+# The failures that no starter alert noticed. F09, F11 and F14 were missed too, but the alert that the model
+# had already written for F10 notices them, so it is not asked again (docs/written-alert.md).
+GAPS = ["F07", "F10", "F13", "F16", "F18"]
 ALONE = "alone"  # the comparison: the model writes alerts with no feedback
 TRIES = 3
 ROUNDS = 5  # a small model varies, so each approach is tried this often
@@ -237,8 +239,12 @@ def judge(runs: Replay, draft: Draft, fault: Fault) -> tuple[bool, str]:
         )
     if wrong := _too_close(runs, draft, fault):
         return False, wrong
-    if runs.misleading(draft, load().faults):
-        return False, f"it also fired during a different problem, which is not {draft.symptom!r}"
+    if others := runs.misleading(draft, load().faults):
+        top = max(runs.highest(draft, other, during_fault=True) for other in others)
+        return False, (
+            f"it also fired during a different problem, which is not {draft.symptom!r}, "
+            f"where the reading goes up to {plain(top)}"
+        )
     return True, reason
 
 

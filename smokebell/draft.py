@@ -49,6 +49,7 @@ class MetricInfo:
     alike: bool = False  # any of the label values could be the one a problem shows up in
 
 
+MISSING = "missing_metrics"  # not collected but counted, so that an alert can watch the metrics themselves
 METRICS = {
     "smokebell_app_up": MetricInfo(Kind.GAUGE, "1 if the app answers its health check, otherwise 0"),
     "smokebell_model_calls_total": MetricInfo(
@@ -105,7 +106,19 @@ METRICS = {
         {"decision": ["app_alone", "person_agreed", "person_corrected"]},
     ),
     "smokebell_approvals_waiting": MetricInfo(Kind.GAUGE, "Actions waiting for a person to approve them"),
+    MISSING: MetricInfo(Kind.GAUGE, "How many of the metrics in this list have stopped arriving"),
 }
+
+
+def _missing() -> str:
+    """Any of them, whichever it is: the next one to disappear will be another. Approvals are left out: that
+    metric goes away whenever nothing waits."""
+    always = [
+        f"{name}_count" if info.kind is Kind.HISTOGRAM else name
+        for name, info in METRICS.items()
+        if name not in (MISSING, "smokebell_approvals_waiting")
+    ]
+    return f'{len(always)} - count(count by (__name__) ({{__name__=~"{"|".join(always)}"}}))'
 
 
 class Draft(BaseModel):
@@ -138,12 +151,16 @@ class Draft(BaseModel):
             raise ValueError(f"{self.metric} has no label value {self.label_value!r}; use {values or 'none'}")
         if self.reading is Reading.SHARE and not self.label_value:
             raise ValueError("a share needs a label value")
+        if self.metric == MISSING and self.reading is not Reading.NOW:
+            raise ValueError(f"{MISSING} can only be read now")
         if self.reading is Reading.LARGEST_SHARE and (self.label_value or not info.labels):
             raise ValueError("largest_share needs a metric with label values, and label_value must be empty")
         return self
 
     @property
     def value(self) -> str:
+        if self.metric == MISSING and self.reading is Reading.NOW:
+            return f"({_missing()})"
         labels = METRICS[self.metric].labels
         only = f'{{{next(iter(labels))}="{self.label_value}"}}' if self.label_value else ""
         window = f"[{self.window_minutes}m]"

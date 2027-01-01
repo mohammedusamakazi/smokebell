@@ -14,6 +14,8 @@ import pytest
 from prometheus_client import CollectorRegistry, generate_latest, start_http_server
 
 from smokebell.exporter import DocChaseCollector, database
+from testbed.renamed_exporter import Renamed
+from testbed.run_fault import PROBES
 
 URL = os.environ.get("SMOKEBELL_TEST_DATABASE_URL", "")
 pytestmark = pytest.mark.skipif(not URL, reason="needs SMOKEBELL_TEST_DATABASE_URL (PostgreSQL)")
@@ -173,3 +175,21 @@ def test_the_metrics_page_itself_fails_when_the_database_is_gone() -> None:
             urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/metrics", timeout=5)
     finally:
         server.shutdown()
+
+
+@pytest.mark.parametrize("probe", PROBES.values(), ids=PROBES)
+def test_a_renamed_metric_keeps_its_values_and_loses_its_name(
+    owner: psycopg.Connection, reader_url: str, monkeypatch: pytest.MonkeyPatch, probe
+) -> None:
+    owner.execute(
+        "INSERT INTO model_calls "
+        "(purpose, provider, model, prompt_sha256, input_tokens, cost_usd, ok, latency_ms, output_tokens) "
+        "VALUES ('extract','ollama','m','x',9,0,true,4000,100)"
+    )
+    monkeypatch.setenv("RENAMED_METRIC", probe.metric)
+    usual = scrape(DocChaseCollector(database(reader_url), lambda: True))
+    renamed = scrape(Renamed(database(reader_url), lambda: True))
+    base = probe.metric.removesuffix("_total")
+    assert any(k.startswith(base) for k in usual)
+    assert {k.replace(f"{base}_v2", base): v for k, v in renamed.items()} == usual
+    assert not any(k.startswith(base) and not k.startswith(f"{base}_v2") for k in renamed)

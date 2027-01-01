@@ -1,7 +1,7 @@
 # Threat model
 
 SmokeBell breaks things on purpose, so its first duty is to break only the right thing. The last
-column says which phase builds each answer; phases 0 to 3 are built.
+column says which phase builds each answer; phases 0 to 3 are built, and phase 4 for the first app.
 
 ## What we protect
 Any system that is not our test copy, the honesty of the published results, private data, and the model budget.

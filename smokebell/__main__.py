@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 
@@ -10,6 +11,7 @@ import yaml
 
 from smokebell import lock, page, report
 from smokebell.catalogue import Catalogue, load, load_held_out
+from smokebell.replay import RECORDINGS
 from smokebell.signals import SIGNALS, Metrics, highest
 
 
@@ -30,11 +32,15 @@ def main(argv: list[str] | None = None) -> int:
         lock.freeze()
         return 0
     results = report.render(
-        catalogue, report.read(report.RESULTS / "days"), report.read(report.RESULTS / "faults")
+        catalogue,
+        report.read(report.RESULTS / "days"),
+        report.read(report.RESULTS / "faults"),
+        report.read(report.RESULTS / "unseen"),
+        {f.id: f.name for f in held_out.unseen},
     )
     pages = {report.PAGE: results}
     if (report.RESULTS / "writer" / "outcome.json").exists():
-        pages[report.WRITER_PAGE] = _written(catalogue)
+        pages[report.WRITER_PAGE] = _written(catalogue, {f.id: f.name for f in held_out.unseen})
     if command == "results":
         for path, content in pages.items():
             path.write_text(content, encoding="utf-8")
@@ -60,11 +66,14 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if problems else 0
 
 
-def _written(catalogue: Catalogue) -> str:
+def _written(catalogue: Catalogue, unseen: dict[str, str]) -> str:
     folder = report.RESULTS / "writer"
     now, *earlier = (
-        json.loads((folder / name).read_text(encoding="utf-8"))
-        for name in ("outcome.json", "first-version.json", "second-version.json", "third-version.json")
+        json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+        for name in (
+            "outcome",
+            *(f"{n}-version" for n in ("first", "second", "third", "fourth", "withdrawn")),
+        )
     )
     return report.render_writer(
         catalogue,
@@ -73,15 +82,16 @@ def _written(catalogue: Catalogue) -> str:
         yaml.safe_load(report.RULES.read_text(encoding="utf-8"))["groups"][0]["rules"],
         report.read(report.RESULTS / "proof"),
         report.read(report.RESULTS / "proof-days"),
+        unseen,
     )
 
 
 def _healthy_ranges() -> int:
     """The highest value of every signal over all recorded healthy days, for signals/healthy.json."""
     top = {s.name: 0.0 for s in SIGNALS}
-    days = sorted((report.RESULTS / "days").glob("*.metrics.json"))
+    days = sorted(RECORDINGS.glob("H*.json.gz"))
     for path in days:
-        metrics = Metrics(json.loads(path.read_text(encoding="utf-8")))
+        metrics = Metrics(json.loads(gzip.decompress(path.read_bytes()))["series"])
         for name, value in highest(metrics, metrics.times[0], metrics.times[-1]).items():
             top[name] = round(max(top[name], value), 3)
     text = json.dumps({"days": [p.name.split(".")[0] for p in days], "highest": top}, indent=2)

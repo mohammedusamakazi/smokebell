@@ -1,0 +1,52 @@
+{
+ "fault": "F03",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921",
+ "app": "docchase",
+ "params": {
+  "share": 0.2
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "More than one model call in ten is failing",
+ "alert": "ModelErrors",
+ "minutes_after_harm": 1.2,
+ "budget_minutes": 10,
+ "prediction": "DETECTED",
+ "harm": {
+  "check": "fields_correct",
+  "needed": 0.08,
+  "measured": 0.125,
+  "minutes_after_start": 3.9
+ },
+ "wrong_documents": 3,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 5,
+ "signals": {
+  "share of failed model calls": 0.10256410256410256,
+  "seconds per model answer": 4.961083333333333,
+  "tokens per model answer": 58.8421052631579,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 0.0,
+  "age of the oldest running job": 0.0,
+  "share of documents a person had to correct": 0.04878048780487805,
+  "share of the most common document type": 0.2682926829268293,
+  "documents waiting for a person": 3.0,
+  "actions waiting for a person": 1.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798831427.3075793,
+   "name": "ModelErrors",
+   "symptom": "model_errors",
+   "severity": "page",
+   "status": "firing",
+   "summary": "More than one model call in ten is failing",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

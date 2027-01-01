@@ -6,20 +6,30 @@ What the **starter alerts** do for DocChase v1.1.0. This is the "before" score: 
 
 | Question | Answer |
 |---|---|
-| Failures noticed in time | **5 of 8** |
+| Failures noticed in time | **10 of 18** |
 | Healthy days without a false alarm | **6 of 6** |
-| Our own guesses that were right | 4 of 8 |
+| Our own guesses that were right | 9 of 18 |
 
 ## Failures
 | | Failure | Result | What happened | Alert after harm | Our guess | CI run |
 |---|---|---|---|---|---|---|
-| F01 | Model down | **DETECTED** | More than one model call in ten is failing | 1 min (limit 5) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
-| F05 | Four times slower | **DETECTED** | Model answers take more than 15 seconds on average, three times the usual | 11 min (limit 15) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
-| F08 | The same work fails repeatedly | **DETECTED** | The app gave up on at least one job | 8 min (limit 15) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F01 | Model down | **DETECTED** | More than one model call in ten is failing | 1.4 min (limit 5) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F02 | Model hangs | **DETECTED** | Work has waited more than 8 minutes for a worker | 9.3 min (limit 10) | DETECTED | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F03 | One call in five fails | **DETECTED** | More than one model call in ten is failing | 1.2 min (limit 10) | DETECTED | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F04 | Invalid JSON | **DETECTED** | More than one model call in ten is failing | 1.4 min (limit 5) | DETECTED | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F05 | Four times slower | **DETECTED** | Model answers take more than 15 seconds on average, three times the usual | 11.3 min (limit 15) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F06 | Slowly getting slower | **DETECTED** | Model answers take more than 15 seconds on average, three times the usual | before any harm (limit 20) | LATE | [53191967237](https://github.com/mohammedusamakazi/smokebell/actions/runs/53191967237) |
+| F07 | Token use triples | **SILENT** | no alert, although this moved: seconds per model answer, tokens per model answer | none (limit 20) | SILENT | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F08 | The same work fails repeatedly | **DETECTED** | The app gave up on at least one job | 7.6 min (limit 15) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F09 | Empty fields | **SILENT** | no alert, although this moved: share of documents a person had to correct | none (limit 30) | BLIND | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
 | F10 | Changed digits | **SILENT** | no alert, although this moved: share of documents a person had to correct | none (limit 30) | BLIND | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F11 | Weaker model swapped in | **SILENT** | no alert, although this moved: share of documents a person had to correct; ModelErrors fired, but for a different problem | none (limit 30) | BLIND | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
 | F13 | The same category every time | **SILENT** | no alert, although this moved: share of documents a person had to correct, share of the most common document type | none (limit 30) | BLIND | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
-| F15 | Worker stopped | **DETECTED** | Work has waited more than 8 minutes for a worker | 6 min (limit 10) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F14 | Old answers repeated | **SILENT** | no alert, although this moved: share of documents a person had to correct, share of the most common document type | none (limit 30) | BLIND | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F15 | Worker stopped | **DETECTED** | Work has waited more than 8 minutes for a worker | 6.5 min (limit 10) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
 | F16 | Worker dies mid-job | **SILENT** | no alert, although this moved: age of the oldest running job | none (limit 15) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F18 | Metric renamed | **SILENT** | no alert, although this moved: metrics that stopped arriving | none (limit 10) | SILENT | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F19 | Metrics no longer collected | **DETECTED** | Metrics cannot be collected, so the other alerts are blind | before any harm (limit 10) | SILENT | [53191967237](https://github.com/mohammedusamakazi/smokebell/actions/runs/53191967237) |
 | F20 | Alert sent to nobody | **DETECTED** | Alerts have stopped arriving, so silence no longer means healthy | before any harm (limit 10) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
 
 - **DETECTED:** The right alert arrived in time
@@ -28,6 +38,28 @@ What the **starter alerts** do for DocChase v1.1.0. This is the "before" score: 
 - **BLIND:** Nothing measured the problem
 
 F10 and F13 were BLIND in the [first run](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856), as we had guessed. We then added two counts to the exporter: documents a person had to correct, and documents by type. The starter alerts were not changed.
+
+F11 is SILENT although an alert arrived: the weaker model also gave unusable answers now and then, so `ModelErrors` came and went. Nothing said that the other answers were wrong.
+
+F06 ran twice. The [first run](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) stopped after 35 minutes, when items took 1.8 times as long and our limit for harm is 2, although the alert had already arrived. Now a run may last 55 minutes once the right alert is there. The limit is the same.
+
+## Failures that the alert writer is never told about
+These four are caused and scored like the others, but are not part of the score above.
+
+| | Failure | Result | What happened | Alert after harm | Our guess | CI run |
+|---|---|---|---|---|---|---|
+| U01 | Model freezes now and then | **SILENT** | no alert, although this moved: seconds per model answer, age of the oldest running job | none (limit 20) | LATE | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| U02 | Decimal point moved | **SILENT** | no alert, although this moved: share of documents a person had to correct | none (limit 30) | BLIND | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| U03 | Database out of connections | **DETECTED** | Metrics cannot be collected, so the other alerts are blind | before any harm (limit 10) | SILENT | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| U04 | Alerts held back | **DETECTED** | Alerts have stopped arriving, so silence no longer means healthy | before any harm (limit 10) | SILENT | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+
+## Caused, but nobody was harmed
+A failure counts only if we can measure that it hurt somebody. We fixed the limits before the first run and did not change them afterwards, so these are left out of the score.
+
+| | Failure | Needed | Measured | Why | CI run |
+|---|---|---|---|---|---|
+| F12 | Input cut short | 0.15 | 0 | 97 answers lost what stood on the second half of the page, but DocChase also reads printed labels itself, and no document came out wrong | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
+| F17 | Everything sent to people | 3 | 1.2 | Most documents go to a person on a healthy day too, so there were only a few more to approve | [53185229921](https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921) |
 
 ## Healthy days
 | | Day | Quiet | Documents handled | CI run |
@@ -40,7 +72,8 @@ F10 and F13 were BLIND in the [first run](https://github.com/mohammedusamakazi/s
 | H6 | One brief model error | yes | 160 of 160 | [52933588012](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933588012) |
 
 ## Read this before quoting a number
-- 8 of the 20 failures in the catalogue have been run, once each, on one app.
+- 20 of the 20 failures in the catalogue have been run, most of them once, on one app.
+- One run can be lucky. F03 passed its limit by a hair (10.3% failed calls, the limit is 10%), and F02 was noticed less than a minute before time ran out.
 - We chose these failures to cover every family, so the share says nothing about real incidents.
 - A simulated reviewer checks the queue every minute and never misses a mistake. Real staff do.
 - The traffic is synthetic, and a stand-in model gives correct answers until a fault changes them.

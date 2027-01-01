@@ -39,7 +39,15 @@ def measure(check: Check, items: Sequence[Item], now: float, healthy_seconds: fl
                 return None
             waits = [(now if item.handled is None else item.handled) - item.sent for item in items]
             return statistics.median(waits) / healthy_seconds
-    raise NotImplementedError(f"{check} is measured from a later phase on")
+    raise NotImplementedError(f"{check} is measured by the fault runner")
+
+
+def multiple(now: Sequence[float], healthy: Sequence[float], enough: int) -> float | None:
+    """How many times the healthy average something has become, or None while there is too little to judge.
+    A healthy average below one counts as one, so almost nothing to a few is not "ten times"."""
+    if len(now) < enough or len(healthy) < enough:
+        return None
+    return statistics.mean(now) / max(statistics.mean(healthy), 1.0)
 
 
 def has_error(item: Item) -> bool:

@@ -1,0 +1,23 @@
+# The alerts of release v0.1.0, written by an AI model before F09, F11, F14 and U02 were ever caused.
+groups:
+- name: written
+  rules:
+  - alert: AnswersNeedCorrection
+    expr: (sum(delta(smokebell_documents_by_decision{decision="person_corrected"}[10m])) / sum(delta(smokebell_documents_by_decision[10m]))
+      and sum(delta(smokebell_documents_by_decision[10m])) >= 5) > 0.5
+    for: 5m
+    labels:
+      severity: ticket
+      symptom: answer_quality
+    annotations:
+      summary: Answers need correction, check quality
+      first_check: Check if answers are wrong
+  - alert: JobStuck
+    expr: sum(smokebell_oldest_running_job_seconds) > 600
+    for: 5m
+    labels:
+      severity: ticket
+      symptom: work_stuck
+    annotations:
+      summary: A job is stuck running. Check oldest running job.
+      first_check: Look at oldest running job duration.

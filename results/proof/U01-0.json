@@ -1,0 +1,43 @@
+{
+ "fault": "U01",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53204137106",
+ "app": "docchase",
+ "params": {
+  "freeze_minutes": 2,
+  "every_minutes": 10
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "SILENT",
+ "reason": "no alert, although this moved: seconds per model answer, age of the oldest running job",
+ "alert": null,
+ "minutes_after_harm": null,
+ "budget_minutes": 20,
+ "prediction": "LATE",
+ "harm": {
+  "check": "finish_time",
+  "needed": 2.0,
+  "measured": 3.282,
+  "minutes_after_start": 1.1
+ },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 349,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 8.415625,
+  "tokens per model answer": 59.39473684210526,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 98.986712,
+  "age of the oldest running job": 105.00473394100004,
+  "share of documents a person had to correct": 0.0,
+  "share of the most common document type": 0.2727272727272727,
+  "documents waiting for a person": 10.0,
+  "actions waiting for a person": 3.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

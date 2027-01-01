@@ -58,9 +58,10 @@ PROBES = {
 USUAL = PROBES["oldest_waiting_work"]
 
 
-def harm_minutes(fault: Fault) -> int:
-    """How long a fault may take to hurt somebody. After that the run is INVALID. Slow ones need the time."""
-    return min(35, LONGEST - fault.budget_minutes - EXTRA_MINUTES)
+def harm_minutes(fault: Fault, told: bool = False) -> int:
+    """How long a fault may take to hurt somebody. After that the run is INVALID. Slow ones need the time, and
+    once the right alert has arrived, no time has to be kept for it."""
+    return LONGEST - EXTRA_MINUTES if told else min(35, LONGEST - fault.budget_minutes - EXTRA_MINUTES)
 
 
 def compose(*args: str, **settings: str) -> str:
@@ -265,7 +266,7 @@ class Experiment:
     def run(self) -> dict[str, Any]:
         self.office.open()
         budget = self.fault.budget_minutes + EXTRA_MINUTES
-        injector = Injector(self.fault, self.params, self.office, harm_minutes(self.fault) + budget)
+        injector = Injector(self.fault, self.params, self.office, LONGEST)
         injector.prepare()
         began = time.time()
         traffic = threading.Thread(target=self._send, daemon=True)
@@ -332,7 +333,7 @@ class Experiment:
         self, started: float, healthy_seconds: float, injector: Injector
     ) -> tuple[float | None, float | None]:
         amount = None
-        while time.time() - started < harm_minutes(self.fault) * 60:
+        while time.time() - started < harm_minutes(self.fault, self._told(started)) * 60:
             time.sleep(5)
             now = time.time()
             if self.harm.check is Check.PROBE_ALERT_LOST:
@@ -373,11 +374,14 @@ class Experiment:
         return state["answers"], state["tokens"]
 
     def _wait_for_alert(self, started: float, until: float) -> None:
-        while time.time() < until:
-            for r in inbox()["received"]:
-                if r["status"] == "firing" and r["at"] >= started and r["symptom"] in self.fault.symptoms:
-                    return
+        while time.time() < until and not self._told(started):
             time.sleep(5)
+
+    def _told(self, started: float) -> bool:
+        return any(
+            r["status"] == "firing" and r["at"] >= started and r["symptom"] in self.fault.symptoms
+            for r in inbox()["received"]
+        )
 
 
 def main() -> int:

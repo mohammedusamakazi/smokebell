@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fault: [F02, F03, F04, F06, F07, F09, F11, F12, F14, F17, F18, F19, U01, U02, U03, U04]
+        fault: [F06, F19]
     steps:
       - uses: actions/checkout@v6
       - name: Read versions

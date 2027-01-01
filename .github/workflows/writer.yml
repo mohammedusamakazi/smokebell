@@ -11,10 +11,13 @@ permissions:
   contents: read
 
 jobs:
-  write:
+  ask:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-writer'
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        part: [F10, F13, F16, alone]
     steps:
       - uses: actions/checkout@v6
       - name: Read versions
@@ -34,7 +37,33 @@ jobs:
           docker exec model ollama pull qwen3:8b > /dev/null 2> pull.log || { tail -c 600 pull.log; exit 1; }
           docker exec model ollama list | tee /dev/stderr | grep -q qwen3:8b
       - name: Write and judge
-        run: python -m smokebell.writer record
+        run: python -m smokebell.writer ask ${{ matrix.part }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: answers-${{ matrix.part }}
+          path: out/writer/
+
+  join:
+    needs: ask
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -q -r requirements.txt
+      - name: Install Prometheus
+        run: testbed/install_prometheus.sh
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: answers-*
+          path: out/writer/
+          merge-multiple: true
+      - name: Put the answers together
+        run: python -m smokebell.writer join
       - name: The kept answers give the same result
         run: python -m smokebell.writer replay
       - uses: actions/upload-artifact@v6

@@ -47,6 +47,7 @@ For a failure that a metric showed but no alert noticed, `smokebell/writer.py` a
    days and during the failure. It is not told which failure we caused, or how.
 2. **It fills in fixed fields.** Code checks them and writes the query ([decision 0005](adr/0005-fixed-fields-and-an-open-model.md)).
 3. **Recorded runs judge it** in a real Prometheus within seconds. It must fire in time and stay quiet on every healthy day.
+   Its limit must also be well away from both normal and broken, and it may not depend on one document type.
 4. **If it fails, it is told why** and tries again, three times at most.
 5. **The failure is caused again**, live, also in versions the model never saw.
 
@@ -60,11 +61,13 @@ The long runs need Docker and are meant for CI. Add a label to a pull request, o
 | `run-days` | Plays all six healthy days | 5 hours |
 | `run-faults` | Causes the eight failures | 5 hours |
 | `run-writer` | Asks the AI model for alerts, and judges them on recorded runs | 1 hour |
-| `run-proof` | Causes the missed failure again, three ways, with the written alert installed | 2 hours |
+| `run-proof` | Causes the three missed failures again, three ways each, with the written alerts installed | 4 hours |
 
- A change to the alerts, the exporter or the test environment needs both before it is merged.
+A change to the alerts, the exporter or the test environment needs the healthy days and the failures before it is merged.
 
 ## Limits
+- Most clients are new to DocChase, which asks a person about the documents of a supplier it does not know yet. On a
+  normal day 82% go to a person. In an office that has used it for months, more wrong readings would be filed unseen.
 - The stand-in model is always right, so healthy days say nothing about how accurate a real model is.
 - The restart on day H4 waits until no job is running, because DocChase v1.1.0 can lose one otherwise.
 - The first ten minutes of every day are ordinary traffic, so that DocChase knows its regular suppliers.

@@ -6,8 +6,10 @@ import argparse
 import json
 import sys
 
+import yaml
+
 from smokebell import lock, page, report
-from smokebell.catalogue import load, load_held_out
+from smokebell.catalogue import Catalogue, load, load_held_out
 from smokebell.signals import SIGNALS, Metrics, highest
 
 
@@ -32,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     pages = {report.PAGE: results}
     if (report.RESULTS / "writer" / "outcome.json").exists():
-        pages[report.WRITER_PAGE] = _written()
+        pages[report.WRITER_PAGE] = _written(catalogue)
     if command == "results":
         for path, content in pages.items():
             path.write_text(content, encoding="utf-8")
@@ -58,14 +60,19 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if problems else 0
 
 
-def _written() -> str:
+def _written(catalogue: Catalogue) -> str:
     folder = report.RESULTS / "writer"
-    now, first = (
+    now, *earlier = (
         json.loads((folder / name).read_text(encoding="utf-8"))
-        for name in ("outcome.json", "first-version.json")
+        for name in ("outcome.json", "first-version.json", "second-version.json", "third-version.json")
     )
     return report.render_writer(
-        now, first, report.read(report.RESULTS / "proof"), report.read(report.RESULTS / "proof-days")
+        catalogue,
+        now,
+        earlier,
+        yaml.safe_load(report.RULES.read_text(encoding="utf-8"))["groups"][0]["rules"],
+        report.read(report.RESULTS / "proof"),
+        report.read(report.RESULTS / "proof-days"),
     )
 
 

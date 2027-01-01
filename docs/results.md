@@ -8,24 +8,26 @@ What the **starter alerts** do for DocChase v1.1.0. This is the "before" score: 
 |---|---|
 | Failures noticed in time | **5 of 8** |
 | Healthy days without a false alarm | **6 of 6** |
-| Our own guesses that were right | 6 of 8 |
+| Our own guesses that were right | 4 of 8 |
 
 ## Failures
 | | Failure | Result | What happened | Alert after harm | Our guess | CI run |
 |---|---|---|---|---|---|---|
-| F01 | Model down | **DETECTED** | More than one model call in ten is failing | 2 min (limit 5) | DETECTED | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F05 | Four times slower | **DETECTED** | Model answers take more than 15 seconds on average, three times the usual | 12 min (limit 15) | DETECTED | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F08 | The same work fails repeatedly | **DETECTED** | The app gave up on at least one job | 8 min (limit 15) | SILENT | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F10 | Changed digits | **BLIND** | no alert, and no metric showed it | none (limit 30) | BLIND | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F13 | The same category every time | **BLIND** | no alert, and no metric showed it | none (limit 30) | BLIND | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F15 | Worker stopped | **DETECTED** | Work has waited more than 8 minutes for a worker | 7 min (limit 10) | DETECTED | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F16 | Worker dies mid-job | **SILENT** | no alert, although this moved: age of the oldest running job | none (limit 15) | SILENT | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
-| F20 | Alert sent to nobody | **DETECTED** | Alerts have stopped arriving, so silence no longer means healthy | before any harm (limit 10) | SILENT | [52933587856](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856) |
+| F01 | Model down | **DETECTED** | More than one model call in ten is failing | 1 min (limit 5) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F05 | Four times slower | **DETECTED** | Model answers take more than 15 seconds on average, three times the usual | 11 min (limit 15) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F08 | The same work fails repeatedly | **DETECTED** | The app gave up on at least one job | 8 min (limit 15) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F10 | Changed digits | **SILENT** | no alert, although this moved: share of documents a person had to correct | none (limit 30) | BLIND | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F13 | The same category every time | **SILENT** | no alert, although this moved: share of documents a person had to correct, share of the most common document type | none (limit 30) | BLIND | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F15 | Worker stopped | **DETECTED** | Work has waited more than 8 minutes for a worker | 6 min (limit 10) | DETECTED | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F16 | Worker dies mid-job | **SILENT** | no alert, although this moved: age of the oldest running job | none (limit 15) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
+| F20 | Alert sent to nobody | **DETECTED** | Alerts have stopped arriving, so silence no longer means healthy | before any harm (limit 10) | SILENT | [53134774697](https://github.com/mohammedusamakazi/smokebell/actions/runs/53134774697) |
 
 - **DETECTED:** The right alert arrived in time
 - **LATE:** It arrived after the time limit
 - **SILENT:** A metric showed the problem, but no alert arrived
 - **BLIND:** Nothing measured the problem
+
+F10 and F13 were BLIND in the [first run](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933587856), as we had guessed. We then added two counts to the exporter: documents a person had to correct, and documents by type. The starter alerts were not changed.
 
 ## Healthy days
 | | Day | Quiet | Documents handled | CI run |
@@ -40,6 +42,6 @@ What the **starter alerts** do for DocChase v1.1.0. This is the "before" score: 
 ## Read this before quoting a number
 - 8 of the 20 failures in the catalogue have been run, once each, on one app.
 - We chose these failures to cover every family, so the share says nothing about real incidents.
-- A simulated reviewer clears the queue every minute. With slower staff it would grow, and a metric might then show F10 or F13.
+- A simulated reviewer checks the queue every minute and never misses a mistake. Real staff do.
 - The traffic is synthetic, and a stand-in model gives correct answers until a fault changes them.
 - The same author wrote the failures, the alerts and the app.

@@ -5,7 +5,8 @@ around an AI service. It causes a known failure in a test copy, checks whether t
 missing alert, then causes the failure again to prove the alert works.
 
 > **Status: early development.** SmokeBell has broken a real app in eight ways, found three failures that nobody was
-> told about, and proved a new alert for one of them. See the [roadmap](#roadmap).
+> told about, and proved new alerts for all three. Twelve more failures and a second app are still to come: see the
+> [roadmap](#roadmap).
 
 ## Results
 
@@ -21,22 +22,26 @@ The three it missed:
 | Failure | What users would have seen | Why nobody was told |
 |---|---|---|
 | Worker dies halfway through a job | A document stuck for good | The metric rose past 22 minutes, but **no alert watched it** |
-| Digits changed in every answer | Every document needs correcting | **Nothing measured it** |
-| Every document gets the same category | Wrong categories, some filed as they are | **Nothing measured it** |
+| Digits changed in every answer | Every document needs correcting | **Nothing measured it** at first |
+| Every document gets the same category | Documents of the wrong type, with values missing | **Nothing measured it** at first |
 
-**Then it closed the first gap.** A free, open model wrote an alert for the dead worker, and SmokeBell killed the worker
-again to test it:
+**Then it closed all three gaps.** We added two counts that show wrong answers, and a free, open model wrote two alerts:
+one for answers that people keep correcting, one for stuck jobs. SmokeBell then caused each failure again, live:
 
 | | |
 |---|---|
-| The same failure again | Noticed after **12 minutes** (limit 15) |
-| Two versions the model never saw | Both noticed, after **12 and 13 minutes** |
-| Six healthy days with the new alert | **No false alarm** |
+| The same three failures again | **3 of 3** noticed, after 10 to 12 minutes |
+| Six versions the model never saw | **6 of 6** noticed, after 10 to 13 minutes |
+| Six healthy days with the new alerts | **No false alarm** |
 
-The model's first drafts all failed. It passed once recorded runs told it what its numbers would have seen. The other
-two failures need a new metric first, which is phase 4.
+The limits are 30 minutes for wrong answers and 15 for stuck work. The path was not straight: the model's early alerts
+were poor, our judge let two of them pass, and a number format in our own prompt misled the model.
+[What we changed, and why](docs/written-alert.md#what-we-changed-on-the-way).
 
-[Every result, with its CI run and its limits](docs/results.md) · [How the alert was written](docs/written-alert.md)
+These are small numbers on one app with test traffic, and the alert on wrong answers works only where people check
+documents and correct them.
+
+[Every result, with its CI run and its limits](docs/results.md) · [How the alerts were written](docs/written-alert.md)
 
 ## The problem
 
@@ -91,7 +96,7 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 
 | If you have | Read |
 |---|---|
-| 2 minutes | [The results](docs/results.md), [the written alert](docs/written-alert.md) and [the failure catalogue](docs/catalogue.md) |
+| 2 minutes | [The results](docs/results.md), [the written alerts](docs/written-alert.md) and [the failure catalogue](docs/catalogue.md) |
 | 10 minutes | [How we measure](docs/how-we-measure.md) and [the threat model](docs/threat-model.md) |
 | Longer | [The test environment](docs/test-environment.md), [what the two test apps really do](docs/test-apps.md) and [design decisions](docs/adr/README.md) |
 
@@ -102,8 +107,8 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 | 0 | Failures, healthy days, time limits, hidden exam, threat model | Done |
 | 1 | [Metrics, starter alerts and an alert inbox](docs/test-environment.md) around DocChase | Done: six healthy days, no false alarm |
 | 2 | Cause failures and publish the [first score](docs/results.md) | Done: 8 of 20 failures |
-| 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for one failure |
-| 4 | New metrics for wrong answers, and every failure on both apps | Planned |
+| 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for all three missed failures |
+| 4 | [Signs of wrong answers](docs/adr/0006-corrections-show-wrong-answers.md), then the other 12 failures and the second app | Signs of wrong answers done, the rest planned |
 | 5 | Packaging and demo video | Planned |
 
 We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of eight, so the

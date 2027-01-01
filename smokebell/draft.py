@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class Kind(StrEnum):
     GAUGE = "gauge"
     COUNTER = "counter"
+    TOTAL = "running total"  # only grows, apart from small corrections, so it is stored as a gauge
     HISTOGRAM = "histogram"
 
 
@@ -21,12 +22,21 @@ class Reading(StrEnum):
     NOW = "now"
     INCREASE = "increase"
     SHARE = "share"
+    LARGEST_SHARE = "largest_share"
     AVERAGE = "average"
 
 
+def plain(value: float) -> str:
+    """Three digits, never as 1.05e+03: a small model read that as 1.05."""
+    return f"{float(f'{value:.3g}'):.15g}"
+
+
+FEWEST = 5  # a share needs at least this many items in its window
+
 READINGS = {
     Kind.GAUGE: {Reading.NOW, Reading.INCREASE},
-    Kind.COUNTER: {Reading.INCREASE, Reading.SHARE},
+    Kind.TOTAL: {Reading.INCREASE, Reading.SHARE, Reading.LARGEST_SHARE},
+    Kind.COUNTER: {Reading.INCREASE, Reading.SHARE, Reading.LARGEST_SHARE},
     Kind.HISTOGRAM: {Reading.AVERAGE},
 }
 
@@ -36,6 +46,7 @@ class MetricInfo:
     kind: Kind
     help: str
     labels: dict[str, list[str]] = field(default_factory=dict)
+    alike: bool = False  # any of the label values could be the one a problem shows up in
 
 
 METRICS = {
@@ -72,6 +83,27 @@ METRICS = {
             ]
         },
     ),
+    "smokebell_documents_by_type": MetricInfo(
+        Kind.TOTAL,
+        "Documents read so far, by the type the AI model gave them",
+        {
+            "type": [
+                "purchase_bill",
+                "sales_invoice",
+                "expense_receipt",
+                "bank_statement",
+                "delivery_challan",
+                "ra_bill",
+                "other",
+            ]
+        },
+        alike=True,
+    ),
+    "smokebell_documents_by_decision": MetricInfo(
+        Kind.TOTAL,
+        "Decided documents: by the app alone, or by a person who agreed or had to correct it",
+        {"decision": ["app_alone", "person_agreed", "person_corrected"]},
+    ),
     "smokebell_approvals_waiting": MetricInfo(Kind.GAUGE, "Actions waiting for a person to approve them"),
 }
 
@@ -89,8 +121,9 @@ class Draft(BaseModel):
     above: float = Field(ge=0, allow_inf_nan=False)
     for_minutes: int = Field(ge=0, le=15)
     symptom: str
-    summary: str = Field(min_length=10, max_length=140, pattern=r"^[^\n{}]+$")
-    first_check: str = Field(min_length=10, max_length=140, pattern=r"^[^\n{}]+$")
+    # No digits: the limit is in the rule, and a model that repeats it in words may get it wrong.
+    summary: str = Field(min_length=10, max_length=140, pattern=r"^[^\n{}0-9]+$")
+    first_check: str = Field(min_length=10, max_length=140, pattern=r"^[^\n{}0-9]+$")
 
     @model_validator(mode="after")
     def _makes_sense(self) -> Draft:
@@ -105,6 +138,8 @@ class Draft(BaseModel):
             raise ValueError(f"{self.metric} has no label value {self.label_value!r}; use {values or 'none'}")
         if self.reading is Reading.SHARE and not self.label_value:
             raise ValueError("a share needs a label value")
+        if self.reading is Reading.LARGEST_SHARE and (self.label_value or not info.labels):
+            raise ValueError("largest_share needs a metric with label values, and label_value must be empty")
         return self
 
     @property
@@ -112,17 +147,24 @@ class Draft(BaseModel):
         labels = METRICS[self.metric].labels
         only = f'{{{next(iter(labels))}="{self.label_value}"}}' if self.label_value else ""
         window = f"[{self.window_minutes}m]"
+        grow = "increase" if METRICS[self.metric].kind is Kind.COUNTER else "delta"
         match self.reading:
             case Reading.NOW:
                 value = f"sum({self.metric}{only})"
             case Reading.INCREASE:
-                grow = "increase" if METRICS[self.metric].kind is Kind.COUNTER else "delta"
                 value = f"sum({grow}({self.metric}{only}{window}))"
             case Reading.SHARE:
-                part, whole = (f"sum(increase({self.metric}{x}{window}))" for x in (only, ""))
+                part, whole = (f"sum({grow}({self.metric}{x}{window}))" for x in (only, ""))
                 value = f"{part} / {whole}"
+            case Reading.LARGEST_SHARE:
+                each = f"{grow}({self.metric}{window})"
+                value = f"max(sum by ({next(iter(labels))}) ({each})) / sum({each})"
             case Reading.AVERAGE:
                 value = f"sum(rate({self.metric}_sum{window})) / sum(rate({self.metric}_count{window}))"
+        if self.reading in (Reading.SHARE, Reading.LARGEST_SHARE):
+            # A share of two or three items means nothing, and would fire on every quiet night.
+            all_of = f"sum({grow}({self.metric}{window}))"
+            return f"({value} and {all_of} >= {FEWEST})"
         return value
 
     @property

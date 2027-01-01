@@ -1,5 +1,5 @@
-# Causes the failure that nobody was told about again, with the written alert installed: once as before, and in the two
-# ways that only the hidden exam knows. Fails if the experiment is broken, not if the alert is.
+# Causes the failures that nobody was told about again, with the written alerts installed: once as before, and in the
+# two ways that only the hidden exam knows. Fails if the experiment is broken, not if the alert is.
 name: proof
 
 on:
@@ -18,6 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        fault: [F10, F13, F16]
         variation: [0, 1, 2]
     steps:
       - uses: actions/checkout@v6
@@ -37,12 +38,12 @@ jobs:
       - name: Start DocChase and the monitoring
         run: testbed/up.sh 360 0 360
       - name: Cause the failure
-        run: python -m testbed.run_fault F16 --variation ${{ matrix.variation }} --out results/F16-${{ matrix.variation }}.json
+        run: python -m testbed.run_fault ${{ matrix.fault }} --variation ${{ matrix.variation }} --out out/${{ matrix.fault }}-${{ matrix.variation }}.json
       - name: Logs on failure
         if: failure()
-        run: mkdir -p results && testbed/compose.sh --profile monitoring logs --no-color > results/stack.log
+        run: mkdir -p out && testbed/compose.sh --profile monitoring logs --no-color > out/stack.log
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: proof-F16-${{ matrix.variation }}
-          path: results/
+          name: proof-${{ matrix.fault }}-${{ matrix.variation }}
+          path: out/

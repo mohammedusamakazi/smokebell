@@ -32,11 +32,15 @@ def main(argv: list[str] | None = None) -> int:
         lock.freeze()
         return 0
     results = report.render(
-        catalogue, report.read(report.RESULTS / "days"), report.read(report.RESULTS / "faults")
+        catalogue,
+        report.read(report.RESULTS / "days"),
+        report.read(report.RESULTS / "faults"),
+        report.read(report.RESULTS / "unseen"),
+        {f.id: f.name for f in held_out.unseen},
     )
     pages = {report.PAGE: results}
     if (report.RESULTS / "writer" / "outcome.json").exists():
-        pages[report.WRITER_PAGE] = _written(catalogue)
+        pages[report.WRITER_PAGE] = _written(catalogue, {f.id: f.name for f in held_out.unseen})
     if command == "results":
         for path, content in pages.items():
             path.write_text(content, encoding="utf-8")
@@ -62,11 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if problems else 0
 
 
-def _written(catalogue: Catalogue) -> str:
+def _written(catalogue: Catalogue, unseen: dict[str, str]) -> str:
     folder = report.RESULTS / "writer"
     now, *earlier = (
-        json.loads((folder / name).read_text(encoding="utf-8"))
-        for name in ("outcome.json", "first-version.json", "second-version.json", "third-version.json")
+        json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+        for name in ("outcome", "first-version", "second-version", "third-version", "fourth-version")
     )
     return report.render_writer(
         catalogue,
@@ -75,6 +79,7 @@ def _written(catalogue: Catalogue) -> str:
         yaml.safe_load(report.RULES.read_text(encoding="utf-8"))["groups"][0]["rules"],
         report.read(report.RESULTS / "proof"),
         report.read(report.RESULTS / "proof-days"),
+        unseen,
     )
 
 

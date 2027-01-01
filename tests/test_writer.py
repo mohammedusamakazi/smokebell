@@ -6,15 +6,16 @@ from __future__ import annotations
 import json
 import shutil
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 import yaml
 from pydantic import ValidationError
 
 from smokebell import writer
-from smokebell.catalogue import CATALOGUE_DIR, load
-from smokebell.draft import METRICS, Draft, plain, rules_file
-from smokebell.replay import Replay, load_recordings, replay
+from smokebell.catalogue import CATALOGUE_DIR, load, load_held_out
+from smokebell.draft import METRICS, MISSING, Draft, plain, rules_file
+from smokebell.replay import RECORDINGS, Replay, load_recordings, replay
 
 GOOD = {
     "name": "JobNeverFinishes",
@@ -96,14 +97,52 @@ def test_the_metric_list_matches_what_was_really_recorded() -> None:
     seen: dict[str, set[str]] = {}
     for recording in load_recordings().values():
         for series in recording.series:
-            name = series["metric"]["__name__"]
+            name = series["metric"]["__name__"].replace("_v2", "")  # F18 renames one
             for ending in ("_bucket", "_sum", "_count"):
                 name = name.removesuffix(ending) if name.startswith("gen_ai") else name
             wanted = METRICS[name].labels
             seen.setdefault(name, set()).update(v for k, v in series["metric"].items() if k in wanted)
-    assert set(seen) == set(METRICS)
-    for name, info in METRICS.items():
+    assert set(seen) == set(METRICS) - {MISSING}
+    for name in seen:
+        info = METRICS[name]
         assert seen[name] == {v for values in info.labels.values() for v in values}, name
+
+
+def test_an_alert_written_for_one_failure_notices_others_that_had_not_happened_yet(tmp_path: Path) -> None:
+    """The claim in docs/written-alert.md, including U02, which the model is never told about."""
+    if not shutil.which("prometheus"):
+        pytest.skip("needs prometheus and promtool")
+    faults = {f.id: f for f in [*load().faults, *load_held_out().unseen]}
+    for source in (*(f"{f}" for f in ("F09", "F11", "F14")), "unseen/U02"):
+        shutil.copy(RECORDINGS / f"{source}.json.gz", tmp_path)
+    text = (writer.ROOT / "results/writer/fourth-version-alerts.yaml").read_text(encoding="utf-8")
+    rule = next(
+        r for r in yaml.safe_load(text)["groups"][0]["rules"] if r["alert"] == "AnswersNeedCorrection"
+    )
+    draft = Draft(
+        **{**GOOD, "metric": "smokebell_documents_by_decision", "label_value": "person_corrected"}
+        | {"reading": "share", "window_minutes": 10, "above": 0.5, "for_minutes": 5}
+        | {"symptom": rule["labels"]["symptom"]}
+    )
+    assert draft.expr == " ".join(rule["expr"].split()) and rule["for"] == "5m"
+    with replay(tmp_path) as later:
+        for name in later.recordings:
+            assert later.verdict(draft, faults[name])[0], name
+
+
+def test_nothing_about_the_unseen_failures_reaches_the_model(runs: Replay) -> None:
+    assert not [name for name in runs.recordings if name.startswith("U")]
+
+
+def test_a_missing_metric_is_noticed_whichever_it_is(runs: Replay) -> None:
+    draft = Draft(
+        **{**GOOD, "metric": MISSING, "above": 0.5, "for_minutes": 5, "symptom": "monitoring_broken"}
+    )
+    assert "waiting_job" in draft.expr and "approvals" not in draft.expr
+    assert writer.judge(runs, draft, load().by_id["F18"])[0]
+    assert runs.highest(draft, "F18", during_fault=True) == 1
+    with pytest.raises(ValidationError, match="only be read now"):
+        Draft(**{**draft.model_dump(), "reading": "increase"})
 
 
 # ---------------------------------------------------------------- judging

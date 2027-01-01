@@ -1,0 +1,52 @@
+{
+ "fault": "F06",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53185229921",
+ "app": "docchase",
+ "params": {
+  "added_per_minute": 0.1
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "INVALID",
+ "reason": "the fault caused no harm that we could confirm",
+ "alert": null,
+ "minutes_after_harm": null,
+ "budget_minutes": 20,
+ "prediction": "LATE",
+ "harm": {
+  "check": "finish_time",
+  "needed": 2.0,
+  "measured": 1.8339338809430321,
+  "minutes_after_start": null
+ },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 130,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 18.95474193548387,
+  "tokens per model answer": 59.44736842105263,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 144.832765,
+  "age of the oldest running job": 15.000838221999857,
+  "share of documents a person had to correct": 0.0,
+  "share of the most common document type": 0.2727272727272727,
+  "documents waiting for a person": 4.0,
+  "actions waiting for a person": 1.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798833017.3077748,
+   "name": "ModelSlow",
+   "symptom": "model_slow",
+   "severity": "ticket",
+   "status": "firing",
+   "summary": "Model answers take more than 15 seconds on average, three times the usual",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

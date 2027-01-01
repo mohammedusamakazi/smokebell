@@ -18,8 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fault: [F10, F13, F16]
+        fault: [F07, F09, F10, F11, F13, F14, F16, F18]
         variation: [0, 1, 2]
+        include:  # never told to the alert writer, and missed by the starter alerts
+          - {fault: U01, variation: 0}
+          - {fault: U02, variation: 0}
     steps:
       - uses: actions/checkout@v6
       - name: Read versions

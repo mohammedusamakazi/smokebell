@@ -20,6 +20,12 @@ MEANING = {
     Verdict.BLIND: "Nothing measured the problem",
 }
 
+HARMLESS = {
+    "F12": "97 answers lost what stood on the second half of the page, but DocChase also reads printed labels "
+    "itself, and no document came out wrong",
+    "F17": "Most documents go to a person on a healthy day too, so there were only a few more to approve",
+}
+
 
 def read(folder: Path) -> list[dict[str, Any]]:
     files = sorted(p for p in folder.glob("*.json") if not p.name.endswith(".metrics.json"))
@@ -30,7 +36,30 @@ def _link(run: str) -> str:
     return f"[{run.rsplit('/', 1)[-1]}]({run})" if run else "not recorded"
 
 
-def render(catalogue: Catalogue, days: list[dict[str, Any]], faults: list[dict[str, Any]]) -> str:
+def _rows(names: dict[str, str], faults: list[dict[str, Any]]) -> list[str]:
+    lines = [
+        "| | Failure | Result | What happened | Alert after harm | Our guess | CI run |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for f in faults:
+        late = f["minutes_after_harm"]
+        when = "none" if late is None else ("before any harm" if late < 0 else f"{late:.1f} min")
+        lines.append(
+            f"| {f['fault']} | {names[f['fault']]} | **{f['verdict']}** | {f['reason']} | {when} "
+            f"(limit {f['budget_minutes']}) | {f['prediction']} | {_link(f.get('run', ''))} |"
+        )
+    return lines
+
+
+def render(
+    catalogue: Catalogue,
+    days: list[dict[str, Any]],
+    faults: list[dict[str, Any]],
+    unseen: list[dict[str, Any]],
+    unseen_names: dict[str, str],
+) -> str:
+    names = {f.id: f.name for f in catalogue.faults}
+    harmless = [f for f in faults if f["verdict"] == INVALID]
     valid = [f for f in faults if f["verdict"] != INVALID]
     detected = sum(f["verdict"] == Verdict.DETECTED for f in valid)
     guessed = sum(f["verdict"] == f["prediction"] for f in valid)
@@ -50,23 +79,34 @@ def render(catalogue: Catalogue, days: list[dict[str, Any]], faults: list[dict[s
         f"| Our own guesses that were right | {guessed} of {len(valid)} |",
         "",
         "## Failures",
-        "| | Failure | Result | What happened | Alert after harm | Our guess | CI run |",
-        "|---|---|---|---|---|---|---|",
+        *_rows(names, valid),
     ]
-    for f in faults:
-        name = catalogue.by_id[f["fault"]].name
-        late = f["minutes_after_harm"]
-        when = "none" if late is None else ("before any harm" if late < 0 else f"{late:.0f} min")
-        lines.append(
-            f"| {f['fault']} | {name} | **{f['verdict']}** | {f['reason']} | {when} "
-            f"(limit {f['budget_minutes']}) | {f['prediction']} | {_link(f.get('run', ''))} |"
-        )
     lines += ["", *[f"- **{verdict}:** {meaning}" for verdict, meaning in MEANING.items()]]
     lines += [
         "",
         "F10 and F13 were BLIND in the [first run](https://github.com/mohammedusamakazi/smokebell/actions/runs/"
         "52933587856), as we had guessed. We then added two counts to the exporter: documents a person had to "
         "correct, and documents by type. The starter alerts were not changed.",
+        "",
+        "F11 is SILENT although an alert arrived: the weaker model also gave unusable answers now and then, so "
+        "`ModelErrors` came and went. Nothing said that the other answers were wrong.",
+        "",
+        "## Failures that the alert writer is never told about",
+        "These four are caused and scored like the others, but are not part of the score above.",
+        "",
+        *_rows(unseen_names, unseen),
+        "",
+        "## Caused, but nobody was harmed",
+        "A failure counts only if we can measure that it hurt somebody. We fixed the limits before the first run and "
+        "did not change them afterwards, so these are left out of the score.",
+        "",
+        "| | Failure | Needed | Measured | Why | CI run |",
+        "|---|---|---|---|---|---|",
+        *[
+            f"| {f['fault']} | {names[f['fault']]} | {f['harm']['needed']:g} | {f['harm']['measured'] or 0:.2g} "
+            f"| {HARMLESS.get(f['fault'], 'not explained yet')} | {_link(f.get('run', ''))} |"
+            for f in harmless
+        ],
         "",
         "## Healthy days",
         "| | Day | Quiet | Documents handled | CI run |",
@@ -81,6 +121,8 @@ def render(catalogue: Catalogue, days: list[dict[str, Any]], faults: list[dict[s
         "## Read this before quoting a number",
         f"- {len(faults)} of the {len(catalogue.faults)} failures in the catalogue have been run, "
         "once each, on one app.",
+        "- One run can be lucky. F03 passed its limit by a hair (10.3% failed calls, the limit is 10%), and F02 was "
+        "noticed less than a minute before time ran out.",
         "- We chose these failures to cover every family, so the share says nothing about real incidents.",
         "- A simulated reviewer checks the queue every minute and never misses a mistake. Real staff do.",
         "- The traffic is synthetic, and a stand-in model gives correct answers until a fault changes them.",
@@ -93,6 +135,11 @@ VERSIONS = {
     "F10": ["As before: one digit changed", "Two digits changed", "Three digits changed"],
     "F13": ["As before: all expense receipts", "All bank statements", "All delivery challans"],
     "F16": ["As before", "Killed twice, two jobs lost", "Seven minutes later in the day"],
+    "F07": ["As before: three times the output", "2.5 times", "Five times"],
+    "F09": ["As before: every answer empty", "Four in five empty", "Half of them empty"],
+    "F11": ["As before: `qwen3:0.6b`", "`qwen3:1.7b`", "`gemma3:1b`"],
+    "F14": ["As before: each answer five times", "Three times", "Twenty times"],
+    "F18": ["As before: waiting work", "Failed model calls", "Model answer time"],
 }
 
 
@@ -103,6 +150,7 @@ def render_writer(
     rules: list[dict[str, Any]],
     proofs: list[dict[str, Any]],
     days: list[dict[str, Any]],
+    unseen: dict[str, str],
 ) -> str:
     """The second page: what the AI wrote, and whether it worked when the failures were caused again."""
     loops, once = outcome["with_loop"], outcome["one_attempt"]
@@ -118,9 +166,12 @@ def render_writer(
         "",
         "<!-- Generated by `make results` from results/. Do not edit by hand. -->",
         "",
-        f"The starter alerts missed {len(loops)} failures. A free, open model (`{outcome['model']}`) was asked to "
-        "write an alert for each. For F10 and F13 nothing measured the problem, so we first added two counts: who "
-        "decided about a document and whether they had to correct it, and which type the model gave it.",
+        f"The starter alerts missed eight failures. A free, open model (`{outcome['model']}`) was asked to "
+        "write an alert for five of them: F09, F11 and F14 were already noticed by an alert it had written for F10.",
+        "",
+        "For three, nothing that an alert could read showed the problem, so we first added it: who decided about a "
+        "document and whether they had to correct it (F10), which type the model gave it (F13), and how many of our "
+        "metrics have stopped arriving (F18).",
         "",
         "## The alerts that were installed",
         "For each failure, the first round that passed is used, whatever the others look like. If an alert that is "
@@ -161,6 +212,10 @@ def render_writer(
         "normal and broken, and an alert may not depend on one document type |",
         f"| 3 | {passed_before[2]} | Our prompt wrote 1050 seconds as `1.05e+03`, and the model read 1.05. That also "
         "explains the one second in version 2. Now numbers are written out |",
+        f"| 4 (F10, F13, F16) | {passed_before[3]} | Nothing: its alerts were proven live and are in release v0.1.0. "
+        "Later we caused the other failures, and its alert for F10 also noticed F09, F11, F14 and U02 in their "
+        "recordings, although it was [written before](../results/writer/fourth-version-alerts.yaml) any of them had "
+        "happened. Now F07 and F18 are asked about as well |",
         "",
         "## Every attempt",
     ]
@@ -177,15 +232,20 @@ def render_writer(
     lines += [
         "",
         "## The failures again, live, with the alerts installed",
-        "The model never saw the last two versions of each failure.",
+        "The model never saw the last two versions of each failure, and nothing at all about F09, F11, F14 and those "
+        "that start with U.",
         "",
         "| Failure | Version | Result | Alert | After harm | CI run |",
         "|---|---|---|---|---|---|",
     ]
     for p in proofs:
         when = "none" if p["minutes_after_harm"] is None else f"{p['minutes_after_harm']:.0f} min"
+        failure = p["fault"]
+        version = (
+            f"Never shown: {unseen[failure]}" if failure in unseen else VERSIONS[failure][p["variation"]]
+        )
         lines.append(
-            f"| {p['fault']} | {VERSIONS[p['fault']][p['variation']]} | **{p['verdict']}** | {p['alert'] or 'none'} "
+            f"| {failure} | {version} | **{p['verdict']}** | {p['alert'] or 'none'} "
             f"| {when} (limit {p['budget_minutes']}) | {_link(p['run'])} |"
         )
     if not proofs:
@@ -200,9 +260,9 @@ def render_writer(
     lines += [
         "",
         "## Read this before quoting a number",
-        f"- {len(loops)} failures, one app, one model, five rounds each.",
+        f"- {len(loops)} failures to write for, one app, one model, five rounds each.",
         "- Quiet on six healthy days is not proof for real traffic, so every alert is a ticket, not a page.",
-        "- The model chose the alerts, but we chose what to measure for F10 and F13, knowing both failures.",
+        "- The model chose the alerts, but we chose what to measure for F10, F13 and F18, knowing the failures.",
         "- We wrote the rule about document types knowing that the hidden versions of F13 use other types. So for F13 "
         "the exam is hidden from the model, but not from the judge's author.",
         "- An alert on corrections works only where people check documents and correct them.",

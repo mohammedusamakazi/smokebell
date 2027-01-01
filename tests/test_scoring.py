@@ -145,8 +145,11 @@ def test_an_invalid_run_is_shown_but_not_scored() -> None:
         "minutes_after_harm": None,
         "budget_minutes": 15,
         "prediction": "SILENT",
+        "harm": {"needed": 0.5, "measured": None},
     }
-    text = render(load(), [], [{**row, "verdict": "SILENT"}, {**row, "fault": "F01", "verdict": "INVALID"}])
+    text = render(
+        load(), [], [{**row, "verdict": "SILENT"}, {**row, "fault": "F01", "verdict": "INVALID"}], [], {}
+    )
     assert "| Failures noticed in time | **0 of 1** |" in text
     assert "| Our own guesses that were right | 1 of 1 |" in text
-    assert "| F01 | Model down | **INVALID** |" in text
+    assert text.index("nobody was harmed") < text.index("| F01 | Model down | 0.5 | 0 |")

@@ -125,7 +125,7 @@ def render(
         "",
         "## Read this before quoting a number",
         f"- {len(faults)} of the {len(catalogue.faults)} failures in the catalogue have been run, "
-        "once each, on one app.",
+        "most of them once, on one app.",
         "- One run can be lucky. F03 passed its limit by a hair (10.3% failed calls, the limit is 10%), and F02 was "
         "noticed less than a minute before time ran out.",
         "- We chose these failures to cover every family, so the share says nothing about real incidents.",
@@ -221,6 +221,9 @@ def render_writer(
         "Later we caused the other failures, and its alert for F10 also noticed F09, F11, F14 and U02 in their "
         "recordings, although it was [written before](../results/writer/fourth-version-alerts.yaml) any of them had "
         "happened. Now F07 and F18 are asked about as well |",
+        f"| 5 | {passed_before[4]} | No round passed for F18: the model overlooked the count of missing metrics, the "
+        "last of 33 readings. Now the readings that rose most come first. We decided before the next run that this "
+        "was the last change |",
         "",
         "## Every attempt",
     ]

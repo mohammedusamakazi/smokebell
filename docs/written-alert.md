@@ -34,6 +34,7 @@ We changed the loop after seeing it fail, so the live runs below count for more 
 | 2 | 15 of 15 rounds | The judge was too easy. One alert called a job stuck after about one second, and another watched only expense receipts, the one type in the recording. Now a limit must be well away from both normal and broken, and an alert may not depend on one document type |
 | 3 | 11 of 15 rounds | Our prompt wrote 1050 seconds as `1.05e+03`, and the model read 1.05. That also explains the one second in version 2. Now numbers are written out |
 | 4 (F10, F13, F16) | 12 of 15 rounds | Nothing: its alerts were proven live and are in release v0.1.0. Later we caused the other failures, and its alert for F10 also noticed F09, F11, F14 and U02 in their recordings, although it was [written before](../results/writer/fourth-version-alerts.yaml) any of them had happened. Now F07 and F18 are asked about as well |
+| 5 | 16 of 25 rounds | No round passed for F18: the model overlooked the count of missing metrics, the last of 33 readings. Now the readings that rose most come first. We decided before the next run that this was the last change |
 
 ## Every attempt
 

@@ -72,7 +72,7 @@ A failure counts only if we can measure that it hurt somebody. We fixed the limi
 | H6 | One brief model error | yes | 160 of 160 | [52933588012](https://github.com/mohammedusamakazi/smokebell/actions/runs/52933588012) |
 
 ## Read this before quoting a number
-- 20 of the 20 failures in the catalogue have been run, once each, on one app.
+- 20 of the 20 failures in the catalogue have been run, most of them once, on one app.
 - One run can be lucky. F03 passed its limit by a hair (10.3% failed calls, the limit is 10%), and F02 was noticed less than a minute before time ran out.
 - We chose these failures to cover every family, so the share says nothing about real incidents.
 - A simulated reviewer checks the queue every minute and never misses a mistake. Real staff do.

@@ -7,7 +7,7 @@
   what_happens: The model server refuses every call.
   inject: {point: model_proxy, action: refuse, params: {share: 1.0}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.4, harm: "Documents are filed as complete with names missing"}
+    docchase: {check: fields_correct, at_least: 0.4, harm: "Documents have names missing, and those of known suppliers are filed like that"}
     claimmend: {check: work_done, at_least: 0.5, harm: "Free-text notes are not read, so claims wait for staff"}
   symptoms: [model_unavailable, model_errors]
   budget_minutes: 5
@@ -31,7 +31,7 @@
   what_happens: One model call in five returns a server error.
   inject: {point: model_proxy, action: refuse, params: {share: 0.2}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.08, harm: "Some documents are filed as complete with names missing"}
+    docchase: {check: fields_correct, at_least: 0.08, harm: "Some documents have names missing, and those of known suppliers are filed like that"}
     claimmend: {check: work_done, at_least: 0.1, harm: "Some free-text notes are never read"}
   symptoms: [model_errors]
   budget_minutes: 10
@@ -43,7 +43,7 @@
   what_happens: The model answers with text that is not valid JSON.
   inject: {point: model_proxy, action: invalid_json, params: {share: 1.0}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.25, harm: "Documents are filed as complete with names missing"}
+    docchase: {check: fields_correct, at_least: 0.25, harm: "Documents have names missing, and those of known suppliers are filed like that"}
     claimmend: {check: work_done, at_least: 0.25, harm: "Notes are asked about again, item by item, then left unread"}
   symptoms: [model_errors]
   budget_minutes: 5
@@ -103,7 +103,7 @@
   what_happens: Answers match the schema but contain nothing.
   inject: {point: model_proxy, action: empty_fields, params: {share: 1.0}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.3, harm: "Documents are filed as complete with names missing"}
+    docchase: {check: fields_correct, at_least: 0.3, harm: "Documents have names missing, and those of known suppliers are filed like that"}
     claimmend: {check: needless_queries, at_least: 0.3, harm: "Doctors are asked for facts already in their note"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30
@@ -139,7 +139,7 @@
   what_happens: The model sees only the first half of the text and answers as if that were everything.
   inject: {point: model_proxy, action: cut_input, params: {keep: 0.5}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.15, harm: "Receipts are filed without the name of the shop"}
+    docchase: {check: fields_correct, at_least: 0.15, harm: "Receipts lack the name of the shop"}
     claimmend: {check: needless_queries, at_least: 0.2, harm: "Doctors are asked for facts already in their note"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30
@@ -151,7 +151,7 @@
   what_happens: Every document is given the same type, whatever it is.
   inject: {point: model_proxy, action: same_category, params: {category: expense_receipt}}
   apps:
-    docchase: {check: fields_correct, at_least: 0.5, harm: "Documents get the wrong type, and some are filed that way"}
+    docchase: {check: fields_correct, at_least: 0.5, harm: "Documents get the wrong type, and values are missing"}
     claimmend: {not_applicable: "The model is never asked to choose a category"}
   symptoms: [answer_quality, review_overload]
   budget_minutes: 30

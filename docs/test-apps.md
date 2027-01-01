@@ -7,7 +7,7 @@ pinned in `versions.env`. Later versions may behave differently, and that is fin
 ## What shapes the catalogue
 | | DocChase | ClaimMend |
 |---|---|---|
-| A model call fails | The document is read from its printed labels alone, and is **often filed as complete with values missing** | The note stays unread and the claim waits for staff |
+| A model call fails | The document is read from its printed labels alone, and is **often filed as complete with values missing** if the supplier is known | The note stays unread and the claim waits for staff |
 | The model never answers | Gives up after 180 seconds | Gives up after 120 seconds |
 | The model server sends a reply in the wrong format | The job crashes, retries four times over 7.5 minutes, then is given up | The same note is read and fails on **every pass** |
 | The worker dies or restarts mid-job | The job stays "running" for ever, so even a routine upgrade can lose one | Recovers alone |

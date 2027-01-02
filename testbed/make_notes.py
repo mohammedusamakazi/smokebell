@@ -88,6 +88,7 @@ def main() -> None:
     parser.add_argument("--unusual-from", type=int, default=0, help="keep the first notes ordinary")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    settings(args.out)  # first: the generator reads them too
     rng = random.Random(2026)
     clinic, codes = build_clinics()[0], load_codes()
     clinic.listed = [i for i, (_, cover) in enumerate(clinic.patients) if cover.payer_license != "DEMO-INS-X"]
@@ -98,7 +99,6 @@ def main() -> None:
     (args.out / "documents.json").write_text(
         json.dumps(documents, indent=1, ensure_ascii=False), encoding="utf-8"
     )
-    settings(args.out)
     print(f"{len(documents)} notes, {sum(not d['truth'] for d in documents)} without what the claim lacks")
 
 

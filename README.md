@@ -106,12 +106,35 @@ make check
 ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 ```
 
+## Use it on your own app
+
+A GitHub Action starts a test copy of your app, breaks it, and checks that the alert you expect arrives in time:
+
+```yaml
+- uses: mohammedusamakazi/smokebell@main   # better: the full commit you have reviewed
+  with:
+    config: smokebell.yaml
+```
+
+On the [example app](examples/ticket-sorter), which has three ordinary alerts, [it reported](https://github.com/mohammedusamakazi/smokebell/actions/runs/53251150636):
+
+| Failure | Result | After the first harm | What arrived |
+|---|---|---|---|
+| Model down | **DETECTED** | 0.9 min | ModelErrors |
+| Model four times slower | **DETECTED** | 1.9 min | ModelSlow |
+| App stopped | **DETECTED** | 0.6 min | AppDown |
+| Empty answers | **MISSED** | never | No alert at all |
+
+It works with any app that talks to Ollama or to a server with OpenAI's chat format, without streaming, and sends its
+alerts through Alertmanager. It does not write alerts for you yet. [How to set it up](docs/your-app.md).
+
 ## What to look at
 
 | If you have | Read |
 |---|---|
 | 2 minutes | [The results](docs/results.md), [the written alerts](docs/written-alert.md) and [the failure catalogue](docs/catalogue.md) |
 | 10 minutes | [How we measure](docs/how-we-measure.md) and [the threat model](docs/threat-model.md) |
+| Your own AI service | [Use it on your own app](docs/your-app.md) |
 | Longer | [The test environment](docs/test-environment.md), [what the two test apps really do](docs/test-apps.md) and [design decisions](docs/adr/README.md) |
 
 ## Roadmap
@@ -123,7 +146,7 @@ ok: 20 faults, 6 healthy days, 40 held-out variations, 4 unseen faults
 | 2 | Cause failures and publish the [first score](docs/results.md) | Done: all 20 failures, and the four that the AI is never told about |
 | 3 | [Draft an alert and prove it](docs/written-alert.md) | Done for seven of the eight missed failures; a renamed metric is open |
 | 4 | [Signs of wrong answers](docs/adr/0006-corrections-show-wrong-answers.md), then the other 12 failures and the second app | Done for DocChase, the second app is planned |
-| 5 | [Demo video](demo/README.md) and first release, then packaging for other apps | Video and v0.1.0 done, packaging planned |
+| 5 | [Demo video](demo/README.md) and first release, then [a GitHub Action](docs/your-app.md) for other apps | Done; the Action tests your alerts but does not write them |
 
 We had agreed to stop after phase 2 if the starter alerts caught almost everything. They missed three of the first
 eight, so the work went on.

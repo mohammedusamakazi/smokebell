@@ -1,0 +1,52 @@
+{
+ "fault": "F15",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53250266839",
+ "app": "claimmend",
+ "params": {
+  "service": "worker"
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "Work has waited more than 8 minutes for a worker",
+ "alert": "WorkWaiting",
+ "minutes_after_harm": 6.5,
+ "budget_minutes": 10,
+ "prediction": "DETECTED",
+ "harm": {
+  "check": "work_done",
+  "needed": 0.5,
+  "measured": 1.0,
+  "minutes_after_start": 3.3
+ },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": null,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 4.8865000000000025,
+  "tokens per model answer": 34.25,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 568.1333451271057,
+  "age of the oldest running job": 0.0,
+  "share of documents a person had to correct": 0.058823529411764705,
+  "share of the most common document type": 0.0,
+  "documents waiting for a person": 2.0,
+  "actions waiting for a person": 6.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798866602.3079846,
+   "name": "WorkWaiting",
+   "symptom": "work_stuck",
+   "severity": "page",
+   "status": "firing",
+   "summary": "Work has waited more than 8 minutes for a worker",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

@@ -9,16 +9,16 @@
   ],
   "highest": {
     "share of failed model calls": 0.023,
-    "seconds per model answer": 5.157,
-    "tokens per model answer": 54.706,
+    "seconds per model answer": 5.156,
+    "tokens per model answer": 54.734,
     "jobs given up": 0.0,
     "jobs tried again": 0.0,
-    "age of the oldest waiting job": 468.263,
+    "age of the oldest waiting job": 476.868,
     "age of the oldest running job": 0.0,
     "share of documents a person had to correct": 0.062,
     "share of the most common document type": 0.0,
-    "documents waiting for a person": 60.0,
-    "actions waiting for a person": 73.0,
+    "documents waiting for a person": 59.0,
+    "actions waiting for a person": 72.0,
     "metrics that stopped arriving": 0.0
   }
 }

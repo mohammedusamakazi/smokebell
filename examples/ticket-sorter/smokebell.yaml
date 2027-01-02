@@ -1,0 +1,15 @@
+model_url: http://127.0.0.1:8001
+start: docker compose -f examples/ticket-sorter/compose.yaml up -d --wait
+stop: docker compose -f examples/ticket-sorter/compose.yaml down
+
+send:
+  command: examples/ticket-sorter/send.sh
+  every_seconds: 3
+harmed: examples/ticket-sorter/harmed.sh
+
+healthy_minutes: 3
+failures:
+  - {cause: model-down, alerts: [ModelErrors], within_minutes: 5}
+  - {cause: model-slow, alerts: [ModelSlow], within_minutes: 5}
+  - {cause: container-stopped, container: app, alerts: [AppDown], within_minutes: 5}
+  - {cause: empty-answers, alerts: [WrongAnswers], within_minutes: 5}  # the alert that nobody wrote

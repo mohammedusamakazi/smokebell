@@ -1,0 +1,16 @@
+# What many teams have: the service is down, the model fails, the model is slow. Nothing watches wrong answers.
+groups:
+  - name: tickets
+    rules:
+      - alert: AppDown
+        expr: up{job="tickets"} == 0
+        for: 30s
+      - alert: ModelErrors
+        expr: |
+          sum(increase(tickets_model_calls_total{outcome="error"}[2m]))
+            / sum(increase(tickets_model_calls_total[2m])) > 0.2
+        for: 30s
+      - alert: ModelSlow
+        expr: |
+          sum(rate(tickets_model_seconds_total[2m])) / sum(rate(tickets_model_calls_total[2m])) > 2.5
+        for: 30s

@@ -43,13 +43,14 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 lines = [f'tickets_model_calls_total{{outcome="{k}"}} {v}' for k, v in CALLS.items()]
                 lines.append(f"tickets_model_seconds_total {SECONDS[0]}")
-            self.reply("\n".join(lines) + "\n")
+            self.reply("\n".join(lines) + "\n", "text/plain; version=0.0.4")
         else:
             with LOCK:
                 self.reply(json.dumps(SORTED[-3:]))
 
-    def reply(self, text: str) -> None:
+    def reply(self, text: str, kind: str = "application/json") -> None:
         self.send_response(200)
+        self.send_header("Content-Type", kind)  # Prometheus refuses metrics without one
         self.end_headers()
         self.wfile.write(text.encode())
 

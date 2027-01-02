@@ -15,7 +15,7 @@ flowchart LR
 
 | Part | What it does | Code |
 |---|---|---|
-| Exporter | Turns database rows into metrics. Its account can read statuses, counts and times; the database refuses it any content | `smokebell/exporter.py`, `testbed/reader.sql` |
+| Exporter | Turns database rows into metrics. Its account can read statuses, counts and times; the database refuses it any content | `smokebell/exporter.py`, `testbed/reader-*.sql` |
 | Starter alerts | Seven rules for downtime, errors, latency and backlog, including the heartbeat. The baseline that later alerts must beat | `rules/starter.yaml` |
 | Inbox | Records what a person would have received, and when. Raises the alarm if the heartbeat stops | `smokebell/inbox.py` |
 | Fault proxy | Breaks the conversation between app and model on command | `testbed/fault_proxy.py` |

@@ -1,0 +1,5 @@
+# ClaimMend reads its work from a folder, so the exporter also counts the files that wait there. Read-only.
+services:
+  exporter:
+    environment: {SMOKEBELL_FOLDER: /outbox}
+    volumes: ["${SMOKEBELL_WORK:?}/his/outbox:/outbox:ro"]

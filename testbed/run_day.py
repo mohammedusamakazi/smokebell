@@ -22,9 +22,10 @@ import httpx
 
 from smokebell.catalogue import HealthyDay, load
 from smokebell.harm import has_error
-from testbed.office import APP, STANDIN, Office, inbox, query, record, run_url
+from testbed.apps import world
+from testbed.world import APP, STANDIN, inbox, query, record, run_url
 
-WARM_UP_MINUTES = 10  # ordinary traffic first, so that DocChase knows its regular suppliers
+WARM_UP_MINUTES = 10  # ordinary traffic first, so that an app such as DocChase knows its regulars
 SETTLE_SECONDS = 90  # time to finish the last items
 METRICS = [
     "smokebell_app_up",
@@ -86,7 +87,7 @@ def judge(day: HealthyDay, result: Result) -> list[str]:
 class Day:
     def __init__(self, day: HealthyDay) -> None:
         self.day = day
-        self.office = Office()
+        self.office = world()()
 
     def play(self) -> Result:
         office = self.office
@@ -167,6 +168,7 @@ def main() -> int:
     problems = judge(day, result)
     summary = {
         "day": day.id,
+        "app": world().name,
         "run": run_url(),
         "name": day.name,
         "quiet": not problems,

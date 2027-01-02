@@ -23,6 +23,7 @@ class Item:
     handled: float | None = None  # when the app finished reading it
     fields: dict[str, str] | None = None  # the app's own reading, before anybody corrected it
     filed_alone: bool = False  # the app filed it without asking anybody
+    asked: bool = False  # somebody is asked for what the item already says
 
 
 def measure(check: Check, items: Sequence[Item], now: float, healthy_seconds: float) -> float | None:
@@ -31,6 +32,9 @@ def measure(check: Check, items: Sequence[Item], now: float, healthy_seconds: fl
         case Check.FIELDS_CORRECT:
             read = [item for item in items if item.fields is not None]
             return _share([has_error(item) for item in read])
+        case Check.NEEDLESS_QUERIES:
+            read = [item for item in items if item.fields is not None and item.truth]
+            return _share([item.asked for item in read])
         case Check.WORK_DONE:
             due = [item for item in items if now - item.sent > OVERDUE_SECONDS]
             return _share([item.handled is None for item in due])

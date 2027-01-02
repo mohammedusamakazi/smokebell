@@ -20,5 +20,5 @@ disallow_untyped_defs = true
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = "evals.*"  # part of DocChase, present only inside its own image
+module = ["evals.*", "claimmend.*", "simulator.*", "synth.*"]  # present only inside the images of the two apps
 ignore_missing_imports = true

@@ -1,0 +1,43 @@
+{
+ "fault": "U01",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53250266839",
+ "app": "claimmend",
+ "params": {
+  "freeze_minutes": 2,
+  "every_minutes": 10
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "SILENT",
+ "reason": "no alert, although this moved: share of failed model calls, seconds per model answer",
+ "alert": null,
+ "minutes_after_harm": null,
+ "budget_minutes": 20,
+ "prediction": "LATE",
+ "harm": {
+  "check": "finish_time",
+  "needed": 2.0,
+  "measured": 2.277,
+  "minutes_after_start": 1.3
+ },
+ "wrong_documents": 1,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": 531,
+ "signals": {
+  "share of failed model calls": 0.058823529411764705,
+  "seconds per model answer": 9.34194,
+  "tokens per model answer": 28.607843137254903,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 124.7366292476654,
+  "age of the oldest running job": 0.0,
+  "share of documents a person had to correct": 0.03225806451612903,
+  "share of the most common document type": 0.0,
+  "documents waiting for a person": 16.0,
+  "actions waiting for a person": 18.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

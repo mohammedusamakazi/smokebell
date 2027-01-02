@@ -63,7 +63,10 @@ def scale_numbers(answer: Json, factor: float) -> Json:
     def scale(text: str) -> str:
         return f"{float(text) * factor:.2f}" if re.fullmatch(r"\d+\.\d\d", text) else text
 
-    return _each_text(answer, scale)
+    def in_prose(text: str) -> str:
+        return re.sub(r"\d+(\.\d+)?", lambda m: f"{float(m[0]) * factor:g}", text)
+
+    return _each_text(answer, scale, in_prose)
 
 
 def same_category(answer: Json, category: str) -> Json:
@@ -78,11 +81,19 @@ def only_visible(answer: Json, whole: str, seen: str) -> Json:
         text = squash(printed(value)) if isinstance(value, str) else ""
         return bool(text) and text in page and text not in rest
 
+    if "elements" in answer:
+        return {**answer, "elements": [e for e in answer["elements"] if not lost(e["quote"])]}
     fields = {k: v for k, v in answer.get("fields", {}).items() if not lost(v)}
     return {**answer, "fields": fields}
 
 
-def _each_text(answer: Json, change: Callable[[str], str]) -> Json:
+def _each_text(
+    answer: Json, change: Callable[[str], str], in_prose: Callable[[str], str] | None = None
+) -> Json:
+    """DocChase asks for named values, ClaimMend for sentences quoted from a note."""
+    if "elements" in answer:
+        quotes = [{**e, "quote": (in_prose or change)(e["quote"])} for e in answer["elements"]]
+        return {**answer, "elements": quotes}
     return {
         k: {n: change(v) if isinstance(v, str) else v for n, v in value.items()}
         if isinstance(value, dict)

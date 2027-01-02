@@ -28,13 +28,13 @@ from smokebell.catalogue import START_AFTER, Check, Fault, Params, load, load_he
 from smokebell.harm import has_error, measure, multiple
 from smokebell.score import INVALID, score
 from smokebell.signals import Metrics, highest, showing
-from testbed.office import DATABASE, PROXY, WORK, Office, inbox, record, run_url
+from testbed.apps import world
+from testbed.world import PROXY, WORK, World, inbox, record, run_url
 
-APP = "docchase"
 ITEMS_PER_MINUTE = 4
 EXTRA_MINUTES = 5  # after the time limit, to tell LATE from never
 LONGEST = 60  # minutes that a fault may last; the proxy allows no more
-HEALTHY = Path("signals/healthy.json")
+HEALTHY = {"docchase": Path("signals/healthy.json"), "claimmend": Path("signals/healthy-claimmend.json")}
 
 
 @dataclass(frozen=True)
@@ -100,7 +100,7 @@ def running(service: str) -> bool:
 class Injector:
     """Starts a fault and knows how to remove it. `problems` lists anything left behind."""
 
-    def __init__(self, fault: Fault, params: Params, office: Office, minutes: float) -> None:
+    def __init__(self, fault: Fault, params: Params, office: World, minutes: float) -> None:
         self.fault, self.params, self.office, self.minutes = fault, params, office, minutes
         self.probe = PROBES.get(str(params.get("signal")), USUAL)
         self.probe_started: float | None = None
@@ -191,7 +191,9 @@ class Injector:
             while not enough.is_set():
                 try:
                     held.append(
-                        psycopg.connect(DATABASE, connect_timeout=5, application_name=own, autocommit=True)
+                        psycopg.connect(
+                            self.office.database, connect_timeout=5, application_name=own, autocommit=True
+                        )
                     )
                 except psycopg.OperationalError:
                     time.sleep(0.05)  # none left: wait for the app to lose one
@@ -250,8 +252,8 @@ class Experiment:
         self.fault = fault
         self.params = settings(fault, change)
         self.start_after = float(self.params.pop(START_AFTER)) * 60
-        self.harm = fault.harms[APP]  # type: ignore[index]
-        self.office = Office()
+        self.office = world()()
+        self.harm = fault.harms[self.office.name]
         self._sending = threading.Event()
         self._healthy_waiting: list[int] = []
         self._waiting: list[int] = []
@@ -297,14 +299,14 @@ class Experiment:
         metrics = record(began)
         after = [i for i in self.office.items.values() if started <= i.sent <= ended]
         during = highest(Metrics(metrics), started, ended)
-        healthy = json.loads(HEALTHY.read_text(encoding="utf-8"))["highest"]
+        healthy = json.loads(HEALTHY[self.office.name].read_text(encoding="utf-8"))["highest"]
         moved = showing(self.fault.symptoms, during, healthy)
         received = inbox()["received"]
         result = score(self.fault, started, harmed, [r for r in received if r["at"] <= ended], moved)
         return {
             "fault": self.fault.id,
             "run": run_url(),
-            "app": APP,
+            "app": self.office.name,
             "params": self.params,
             "start_after_minutes": self.start_after / 60,
             "verdict": result.verdict,

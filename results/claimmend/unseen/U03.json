@@ -1,0 +1,52 @@
+{
+ "fault": "U03",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53250266839",
+ "app": "claimmend",
+ "params": {
+  "share": 1.0
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "Metrics cannot be collected, so the other alerts are blind",
+ "alert": "MetricsMissing",
+ "minutes_after_harm": -0.9,
+ "budget_minutes": 10,
+ "prediction": "SILENT",
+ "harm": {
+  "check": "work_done",
+  "needed": 0.5,
+  "measured": 1.0,
+  "minutes_after_start": 3.3
+ },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": null,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 4.695888888888889,
+  "tokens per model answer": 24.083333333333332,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 6.647027492523193,
+  "age of the oldest running job": 0.0,
+  "share of documents a person had to correct": 0.02857142857142857,
+  "share of the most common document type": 0.0,
+  "documents waiting for a person": 5.0,
+  "actions waiting for a person": 6.0,
+  "metrics that stopped arriving": 14.0
+ },
+ "received": [
+  {
+   "at": 1798866152.307762,
+   "name": "MetricsMissing",
+   "symptom": "monitoring_broken",
+   "severity": "page",
+   "status": "firing",
+   "summary": "Metrics cannot be collected, so the other alerts are blind",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

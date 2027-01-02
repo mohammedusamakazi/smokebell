@@ -1,0 +1,70 @@
+{
+ "fault": "F20",
+ "run": "https://github.com/mohammedusamakazi/smokebell/actions/runs/53250266839",
+ "app": "claimmend",
+ "params": {
+  "matching": "all"
+ },
+ "start_after_minutes": 10.0,
+ "verdict": "DETECTED",
+ "reason": "Alerts have stopped arriving, so silence no longer means healthy",
+ "alert": "HeartbeatMissing",
+ "minutes_after_harm": -9.0,
+ "budget_minutes": 10,
+ "prediction": "SILENT",
+ "harm": {
+  "check": "probe_alert_lost",
+  "needed": 1.0,
+  "measured": 1.0,
+  "minutes_after_start": 12.1
+ },
+ "wrong_documents": 0,
+ "wrong_and_filed_alone": 0,
+ "calls_changed": null,
+ "signals": {
+  "share of failed model calls": 0.0,
+  "seconds per model answer": 4.886166666666668,
+  "tokens per model answer": 41.0,
+  "jobs given up": 0.0,
+  "jobs tried again": 0.0,
+  "age of the oldest waiting job": 697.4837946891785,
+  "age of the oldest running job": 0.0,
+  "share of documents a person had to correct": 0.058823529411764705,
+  "share of the most common document type": 0.0,
+  "documents waiting for a person": 3.0,
+  "actions waiting for a person": 7.0,
+  "metrics that stopped arriving": 0.0
+ },
+ "received": [
+  {
+   "at": 1798866203.7853436,
+   "name": "HeartbeatMissing",
+   "symptom": "monitoring_broken",
+   "severity": "page",
+   "status": "firing",
+   "summary": "Alerts have stopped arriving, so silence no longer means healthy",
+   "source": "watchdog"
+  },
+  {
+   "at": 1798866745.4517906,
+   "name": "HeartbeatMissing",
+   "symptom": "monitoring_broken",
+   "severity": "page",
+   "status": "resolved",
+   "summary": "Alerts have stopped arriving, so silence no longer means healthy",
+   "source": "watchdog"
+  },
+  {
+   "at": 1798866745.452361,
+   "name": "WorkWaiting",
+   "symptom": "work_stuck",
+   "severity": "page",
+   "status": "firing",
+   "summary": "Work has waited more than 8 minutes for a worker",
+   "source": "alertmanager"
+  }
+ ],
+ "left_over": [],
+ "errors": [],
+ "variation": 0
+}

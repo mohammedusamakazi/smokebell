@@ -1,0 +1,71 @@
+# The same experiments on a second app, ClaimMend exactly as released. Each part starts with its own label, or all of
+# it by hand: `claimmend-days` plays the six healthy days with every alert installed, `claimmend-faults` causes the
+# failures with the starter alerts only, `claimmend-proof` causes the missed ones again with every alert installed.
+name: claimmend
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      part: {type: choice, options: [claimmend-days, claimmend-faults, claimmend-proof], required: true}
+
+permissions:
+  contents: read
+
+env:
+  SMOKEBELL_APP: claimmend
+  PART: ${{ inputs.part || github.event.label.name }}
+
+jobs:
+  run:
+    if: inputs.part || startsWith(github.event.label.name, 'claimmend-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        run: >-
+          ${{ fromJSON(
+          (inputs.part || github.event.label.name) == 'claimmend-days' && '["H1","H2","H3","H4","H5","H6"]' ||
+          (inputs.part || github.event.label.name) == 'claimmend-faults' &&
+          '["F01","F02","F03","F04","F05","F06","F07","F08","F09","F10","F11","F12","F14","F15","F18","F19","F20","U01","U02","U03","U04"]' ||
+          '["F07-0","F07-1","F07-2","F09-0","F09-1","F09-2","F10-0","F10-1","F10-2","F11-0","F11-1","F11-2","F12-0","F12-1","F12-2","F14-0","F14-1","F14-2","U01-0","U02-0"]') }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Read versions
+        run: grep -E '^[A-Z_]+=' versions.env >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          repository: mohammedusamakazi/claimmend
+          ref: ${{ env.CLAIMMEND_COMMIT }}
+          path: apps/claimmend
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -q -r requirements.txt
+      - name: Use the starter alerts only, because this is the score to beat
+        if: env.PART == 'claimmend-faults'
+        run: "echo 'groups: []' > rules/written.yaml"
+      - name: Play a healthy day
+        if: env.PART == 'claimmend-days'
+        run: |
+          testbed/up.sh $(python -m testbed.run_day ${{ matrix.run }} --prepare)
+          python -m testbed.run_day ${{ matrix.run }} --out out/${{ matrix.run }}.json
+      - name: Cause a failure
+        if: env.PART != 'claimmend-days'
+        run: |
+          testbed/up.sh 360 0 360
+          name=${{ matrix.run }}
+          variation=${name#*-}; [ "$variation" != "$name" ] || variation=0
+          python -m testbed.run_fault "${name%-*}" --variation "$variation" --out "out/$name.json"
+      - name: Logs on failure
+        if: failure()
+        run: mkdir -p out && testbed/compose.sh --profile monitoring logs --no-color > out/stack.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: claimmend-${{ matrix.run }}
+          path: out/

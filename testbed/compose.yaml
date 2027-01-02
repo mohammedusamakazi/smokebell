@@ -1,4 +1,4 @@
-# Added on top of DocChase's own Compose file, which is used unchanged. The only thing replaced is the model
+# Added on top of the app's own Compose file, which is used unchanged. The only thing replaced is the model
 # server: same address, same API, scripted answers. Started by testbed/up.sh.
 x-smokebell: &smokebell
   image: smokebell:test
@@ -6,7 +6,7 @@ x-smokebell: &smokebell
   labels: &marker {smokebell.test-environment: "yes"}  # the fault runner touches nothing without it
 
 services:
-  ollama:  # the address DocChase already uses; the proxy answers there and asks the stand-in model
+  ollama:  # the address the app already uses; the proxy answers there and asks the stand-in model
     <<: *smokebell
     volumes: !override []
     command: ["python", "-m", "testbed.fault_proxy"]
@@ -36,7 +36,8 @@ services:
     command: ["python", "-m", "${SMOKEBELL_EXPORTER:-smokebell.exporter}"]
     environment:
       RENAMED_METRIC: ${RENAMED_METRIC:-}
-      SMOKEBELL_DATABASE_URL: postgresql://smokebell_reader:test-only@postgres:5432/docchase
+      SMOKEBELL_APP: ${SMOKEBELL_APP:?}
+      SMOKEBELL_DATABASE_URL: postgresql://smokebell_reader:test-only@postgres:5432/${SMOKEBELL_APP:?}
       SMOKEBELL_HEALTH_URL: http://app:8000/health
 
   inbox:

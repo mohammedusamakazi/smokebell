@@ -1,20 +1,26 @@
-"""The metrics are right, on a database with DocChase v1.1.0's own columns (tests/docchase_tables.sql)."""
+"""The metrics are right, on databases with the apps' own columns (tests/*_tables.sql)."""
 
 from __future__ import annotations
 
 import http.client
 import os
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
 import pytest
 from prometheus_client import CollectorRegistry, generate_latest, start_http_server
+from prometheus_client.registry import Collector
 
-from smokebell.exporter import DocChaseCollector, database
+from smokebell.exporter import ClaimMendCollector, DocChaseCollector, database
+from smokebell.harm import Item
+from testbed.clinic import Clinic
 from testbed.renamed_exporter import Renamed
+from testbed.run_day import METRICS
 from testbed.run_fault import PROBES
 
 URL = os.environ.get("SMOKEBELL_TEST_DATABASE_URL", "")
@@ -22,22 +28,38 @@ pytestmark = pytest.mark.skipif(not URL, reason="needs SMOKEBELL_TEST_DATABASE_U
 ROOT = Path(__file__).resolve().parent.parent
 
 
-@pytest.fixture
-def owner() -> Iterator[psycopg.Connection]:
+@contextmanager
+def tables_of(app: str) -> Iterator[psycopg.Connection]:
     with psycopg.connect(URL, autocommit=True) as connection:
         connection.execute("DROP SCHEMA public CASCADE")
         connection.execute("CREATE SCHEMA public")
         connection.execute("GRANT USAGE ON SCHEMA public TO PUBLIC")
         connection.execute("DROP ROLE IF EXISTS smokebell_reader")
-        connection.execute((ROOT / "tests/docchase_tables.sql").read_bytes())
-        connection.execute((ROOT / "testbed/reader.sql").read_bytes())
+        connection.execute((ROOT / f"tests/{app}_tables.sql").read_bytes())
+        connection.execute((ROOT / f"testbed/reader-{app}.sql").read_bytes())
         yield connection
 
 
 @pytest.fixture
-def reader_url(owner: psycopg.Connection) -> str:
-    info = owner.info
+def owner() -> Iterator[psycopg.Connection]:
+    with tables_of("docchase") as connection:
+        yield connection
+
+
+@pytest.fixture
+def claims() -> Iterator[psycopg.Connection]:
+    with tables_of("claimmend") as connection:
+        yield connection
+
+
+def reader(connection: psycopg.Connection) -> str:
+    info = connection.info
     return f"postgresql://smokebell_reader:test-only@{info.host}:{info.port}/{info.dbname}"
+
+
+@pytest.fixture
+def reader_url(owner: psycopg.Connection) -> str:
+    return reader(owner)
 
 
 class Clock:
@@ -47,7 +69,7 @@ class Clock:
         return self.now
 
 
-def scrape(collector: DocChaseCollector) -> dict[str, float]:
+def scrape(collector: Collector) -> dict[str, float]:
     registry = CollectorRegistry()
     registry.register(collector)
     lines = generate_latest(registry).decode().splitlines()
@@ -188,8 +210,127 @@ def test_a_renamed_metric_keeps_its_values_and_loses_its_name(
     )
     monkeypatch.setenv("RENAMED_METRIC", probe.metric)
     usual = scrape(DocChaseCollector(database(reader_url), lambda: True))
-    renamed = scrape(Renamed(database(reader_url), lambda: True))
+    renamed = scrape(Renamed(DocChaseCollector(database(reader_url), lambda: True)))
     base = probe.metric.removesuffix("_total")
     assert any(k.startswith(base) for k in usual)
     assert {k.replace(f"{base}_v2", base): v for k, v in renamed.items()} == usual
     assert not any(k.startswith(base) and not k.startswith(f"{base}_v2") for k in renamed)
+
+
+# ---------------------------------------------------------------- ClaimMend
+
+
+@pytest.fixture
+def outbox(tmp_path: Path) -> Path:
+    (tmp_path / "claims").mkdir()
+    (tmp_path / "notes" / ".done").mkdir(parents=True)
+    return tmp_path
+
+
+def case(owner: psycopg.Connection, encounter: str, state: str = "waiting_staff") -> int:
+    row = owner.execute(
+        "INSERT INTO claim_cases (claim_identifier, use, encounter, patient_ref, payer_license, "
+        "doctor_license, service_date, state, original_bundle, bundle, total, predicted_reasons, "
+        "resubmissions) "
+        "VALUES (%s, 'claim', %s, '', '', '', now(), %s, '{}', '{}', 0, '[]', 0) RETURNING id",
+        (encounter, encounter, state),
+    ).fetchone()
+    assert row
+    return int(row[0])
+
+
+def propose(
+    owner: psycopg.Connection, case_id: int, status: str, payload: str, source: str = "notes"
+) -> None:
+    owner.execute(
+        "INSERT INTO proposals (case_id, action_type, payload, source, rationale, outcome, reasons, "
+        "approvals_needed, value_delta, status, idempotency_key, result) "
+        "VALUES (%s, %s::json ->> 'type', %s, %s, '', '', '[]', 1, 0, %s, md5(random()::text), '{}')",
+        (case_id, payload, payload, source, status),
+    )
+
+
+def audit(owner: psycopg.Connection, event: str, entity_id: int, data: str = "{}") -> None:
+    owner.execute(
+        "INSERT INTO audit_log (ts, actor, event, entity, entity_id, data) "
+        "VALUES (now(), 'system', %s, 'case', %s, %s)",
+        (event, str(entity_id), data),
+    )
+
+
+ASK = '{"type": "send_doctor_query", "elements": ["treatment-plan"]}'
+FIX = '{"type": "apply_claim_fix", "fix": {"category": "treatment-plan", "text": "Rest."}}'
+
+
+def test_claimmend_uses_the_metric_names_that_the_alerts_watch(
+    claims: psycopg.Connection, outbox: Path
+) -> None:
+    for name, age in (
+        ("claims/E1.json", 60),
+        ("notes/E1.txt", 540),
+        ("notes/.E2.txt", 900),
+        ("notes/.done/E0.txt", 9000),
+    ):
+        (outbox / name).write_text("x")
+        os.utime(outbox / name, (time.time() - age,) * 2)
+    good, bad, mixed = case(claims, "E3"), case(claims, "E4"), case(claims, "E5", "received")
+    propose(claims, good, "executed", FIX)
+    propose(claims, good, "rejected", FIX, source="rules")
+    propose(claims, bad, "rejected", ASK)
+    propose(claims, mixed, "executed", FIX)
+    propose(claims, mixed, "rejected", ASK)
+    propose(claims, mixed, "pending", ASK)
+    audit(claims, "intake_failed", 1)
+    claims.execute(
+        "INSERT INTO model_calls (purpose, model, input_tokens, output_tokens, latency_ms, "
+        "prompt_sha256, ok) VALUES ('read_note', 'm', 9, 25, 5000, 'x', true)"
+    )
+    found = scrape(ClaimMendCollector(database(reader(claims)), lambda: True, folder=outbox))
+    assert found["smokebell_oldest_waiting_job_seconds"] == pytest.approx(540, abs=5)
+    assert found['smokebell_jobs{status="queued"}'] == 2
+    assert found["smokebell_job_retries_total"] == 1
+    missing = [name for name in METRICS if not any(key.startswith(name) for key in found)]
+    assert not missing, "a healthy day needs all of these"
+    assert found['smokebell_documents_by_decision{decision="person_agreed"}'] == 1
+    assert found['smokebell_documents_by_decision{decision="person_corrected"}'] == 2
+    assert found['smokebell_documents{status="needs_review"}'] == 1
+
+
+def test_claimmend_without_its_folder_fails_the_scrape(claims: psycopg.Connection, tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        scrape(ClaimMendCollector(database(reader(claims)), lambda: True, folder=tmp_path / "gone"))
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "SELECT note_text FROM claim_cases",
+        "SELECT encounter FROM claim_cases",
+        "SELECT payload FROM proposals",
+        "SELECT data FROM audit_log",
+        "SELECT error FROM model_calls",
+        "SELECT * FROM messages",
+        "UPDATE jobs SET status = 'done'",
+    ],
+)
+def test_the_exporter_cannot_read_what_a_doctor_wrote(claims: psycopg.Connection, query: str) -> None:
+    with pytest.raises((psycopg.errors.InsufficientPrivilege, psycopg.errors.ReadOnlySqlTransaction)):
+        database(reader(claims))(query)
+
+
+def test_a_note_counts_as_read_only_when_the_model_could_read_it(claims: psycopg.Connection) -> None:
+    clinic = Clinic.__new__(Clinic)
+    clinic._case_of = {}
+    truth = {"treatment-plan": "Rest."}
+    clinic.items = {name: Item(name, truth, 0.0) for name in ("E1", "E2", "E3")}
+    found, asked, unread = (case(claims, name) for name in clinic.items)
+    propose(claims, found, "pending", FIX)
+    propose(claims, asked, "pending", ASK)
+    audit(claims, "note_read", found, '{"model_failed": false}')
+    audit(claims, "note_read", asked, '{"model_failed": false}')
+    audit(claims, "note_read", unread, '{"model_failed": true}')
+    clinic._observe(claims)
+    one, two, three = clinic.items.values()
+    assert one.handled and one.fields == truth and not one.asked
+    assert two.handled and two.fields == {} and two.asked
+    assert three.handled is None, "nobody has read this note"

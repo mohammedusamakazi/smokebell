@@ -36,12 +36,16 @@ class Answers:
         self._documents = [
             ({squash(printed(v)) for k, v in d["truth"].items() if len(v) >= 4 and v != "0.00"}, d)
             for d in documents
+            if "key" not in d
         ]
+        self._by_key = {squash(d["key"]): d for d in documents if "key" in d}
 
     def find(self, prompt: str) -> dict[str, Any] | None:
         """The document with the most values on the page. A scan loses some, so not all must match, but at
         least two must (a receipt has no more), and no other document may fit as well."""
         text = squash(prompt)
+        if self._by_key:  # notes carry a number
+            return next((d for key, d in self._by_key.items() if key in text), None)
         scored = sorted(
             ((sum(v in text for v in values), i) for i, (values, _) in enumerate(self._documents)),
             reverse=True,
@@ -49,6 +53,15 @@ class Answers:
         if not scored or scored[0][0] < 2 or (len(scored) > 1 and scored[0][0] == scored[1][0]):
             return None
         return self._documents[scored[0][1]][1]
+
+
+def reply(document: dict[str, Any], prompt: str) -> dict[str, Any]:
+    """In the form that the app asks for. ClaimMend lists the parts it wants; nothing else may come back."""
+    if "key" not in document:
+        return {"document_type": document["doc_type"], "fields": document["truth"]}
+    wanted = re.findall(r"^- ([a-z-]+):", prompt.split("<note>")[0], re.MULTILINE)
+    found = [(e, document["truth"][e]) for e in wanted if e in document["truth"]]
+    return {"elements": [{"element": e, "quote": quote, "value": None} for e, quote in found]}
 
 
 def create_app(answers: Answers, seconds: float) -> FastAPI:
@@ -73,7 +86,7 @@ def create_app(answers: Answers, seconds: float) -> FastAPI:
             with lock:
                 stats["unknown"] += 1
             raise HTTPException(500, "the stand-in model does not know this document")
-        content = json.dumps({"document_type": document["doc_type"], "fields": document["truth"]})
+        content = json.dumps(reply(document, prompt), ensure_ascii=False)
         time.sleep(wait)
         with lock:
             stats["answered"] += 1

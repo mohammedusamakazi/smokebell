@@ -1,6 +1,7 @@
 """Metrics for an app that has none, read from its database with a read-only account.
 
-The account can read statuses, counts and times, and no column that holds content (testbed/reader.sql).
+The account can read statuses, counts and times, and no column that holds content (testbed/reader-*.sql).
+Both apps use the same metric names, so that one set of alerts can watch either.
 If the database cannot be read the scrape fails, so Prometheus shows `up == 0` instead of old numbers.
 
 Model metrics follow the OpenTelemetry generative AI names, which are still changing; this file is the only
@@ -12,7 +13,9 @@ from __future__ import annotations
 import os
 import time
 import urllib.request
+from abc import abstractmethod
 from collections.abc import Callable, Iterable, Iterator
+from pathlib import Path
 from typing import Any
 
 import psycopg
@@ -73,7 +76,9 @@ DOCUMENT_STATUSES = (
 )
 
 
-class DocChaseCollector(Collector):
+class AppCollector(Collector):
+    """What every app has: a health check and a record of its model calls."""
+
     def __init__(
         self, query: Query, app_is_up: Callable[[], bool], clock: Callable[[], float] = time.monotonic
     ) -> None:
@@ -91,6 +96,16 @@ class DocChaseCollector(Collector):
         yield up
         yield from self._model()
         yield from self._work()
+
+    @abstractmethod
+    def _work(self) -> Iterator[Metric]: ...
+
+    def _oldest_running(self) -> float:
+        """The apps do not store when a job started, so remember when it was first seen running."""
+        now = self._clock()
+        seen = {(job, attempt) for job, attempt in self._query(RUNNING)}
+        self._running_since = {key: self._running_since.get(key, now) for key in seen}
+        return max((now - since for since in self._running_since.values()), default=0.0)
 
     def _model(self) -> Iterator[Metric]:
         labels = ["gen_ai_operation_name", "gen_ai_request_model"]
@@ -115,6 +130,8 @@ class DocChaseCollector(Collector):
             calls.add_metric([purpose, model, "ok" if ok else "error"], count)
         yield calls
 
+
+class DocChaseCollector(AppCollector):
     def _work(self) -> Iterator[Metric]:
         rows = {status: (count, retries) for status, count, retries in self._query(JOBS)}
         jobs = GaugeMetricFamily("smokebell_jobs", "Jobs by status", labels=["status"])
@@ -174,12 +191,81 @@ class DocChaseCollector(Collector):
         outcome.add_metric(["person_corrected"], corrected)
         yield outcome
 
-    def _oldest_running(self) -> float:
-        """DocChase does not store when a job started, so remember when it was first seen running."""
-        now = self._clock()
-        seen = {(job, attempt) for job, attempt in self._query(RUNNING)}
-        self._running_since = {key: self._running_since.get(key, now) for key in seen}
-        return max((now - since for since in self._running_since.values()), default=0.0)
+
+NOTES_FAILED = "SELECT count(*) FROM audit_log WHERE event = 'intake_failed'"
+CASES = """
+    SELECT (SELECT count(*) FROM claim_cases WHERE state = 'received'),
+           (SELECT count(DISTINCT case_id) FROM proposals WHERE status = 'pending'),
+           (SELECT count(*) FROM claim_cases WHERE state IN ('ready', 'sent', 'approved', 'closed'))"""
+# What people decided about the readings of a note. One refusal is enough: that note was read wrongly.
+JUDGED = """
+    SELECT count(*) FILTER (WHERE NOT refused), count(*) FILTER (WHERE refused)
+    FROM (SELECT bool_or(status = 'rejected') AS refused FROM proposals
+          WHERE source = 'notes' AND status IN ('approved', 'executed', 'failed', 'rejected')
+          GROUP BY case_id) AS judged"""
+
+
+class ClaimMendCollector(AppCollector):
+    """ClaimMend reads notes straight from a folder, so work that waits is a file, not a row."""
+
+    def __init__(self, *args: Any, folder: Path, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._folder = folder
+
+    def _waiting(self) -> list[float]:
+        """Seconds that each file has been waiting. Names and contents are not used."""
+        ages = []
+        for kind in ("claims", "notes"):
+            for entry in os.scandir(self._folder / kind):
+                try:
+                    if entry.is_file() and not entry.name.startswith("."):
+                        ages.append(max(time.time() - entry.stat().st_mtime, 0.0))
+                except FileNotFoundError:
+                    pass  # taken this very moment
+        return ages
+
+    def _work(self) -> Iterator[Metric]:
+        files = self._waiting()
+        rows = {status: (count, retries) for status, count, retries in self._query(JOBS)}
+        jobs = GaugeMetricFamily("smokebell_jobs", "Jobs and waiting files by status", labels=["status"])
+        for status in JOB_STATUSES:
+            waiting = len(files) if status == "queued" else 0
+            jobs.add_metric([status], rows.get(status, (0, 0))[0] + waiting)
+        yield jobs
+        again = sum(retries for _, retries in rows.values()) + self._query(NOTES_FAILED)[0][0]
+        yield CounterMetricFamily(
+            "smokebell_job_retries",
+            "Times a job or a file failed and will be tried again",
+            value=float(again),
+        )
+        yield GaugeMetricFamily(
+            "smokebell_oldest_waiting_job_seconds",
+            "How long the oldest due job or file has waited for a worker",
+            value=max([float(self._query(WAITING)[0][0]), *files]),
+        )
+        yield GaugeMetricFamily(
+            "smokebell_oldest_running_job_seconds",
+            "How long the oldest running job has been seen running",
+            value=self._oldest_running(),
+        )
+        received, needs_review, ready = self._query(CASES)[0]
+        documents = GaugeMetricFamily("smokebell_documents", "Claims by status", labels=["status"])
+        for status, count in (("pending", received), ("needs_review", needs_review), ("accepted", ready)):
+            documents.add_metric([status], count)
+        yield documents
+        agreed, refused = self._query(JUDGED)[0]
+        outcome = GaugeMetricFamily(
+            "smokebell_documents_by_decision", "Notes, by what people decided about them", labels=["decision"]
+        )
+        outcome.add_metric(["person_agreed"], agreed)
+        outcome.add_metric(["person_corrected"], refused)
+        yield outcome
+        approvals = GaugeMetricFamily(
+            "smokebell_approvals_waiting", "Actions waiting for a person", labels=["action"]
+        )
+        for action, count in self._query(PROPOSALS):
+            approvals.add_metric([action], count)
+        yield approvals
 
 
 def _cumulative(limits: tuple[float, ...], counts: list[int], total: int) -> list[tuple[str, float]]:
@@ -208,16 +294,20 @@ def health_check(url: str) -> Callable[[], bool]:
     return is_up
 
 
-def main(collector: type[DocChaseCollector] = DocChaseCollector) -> None:
+def build() -> AppCollector:
+    query = database(os.environ["SMOKEBELL_DATABASE_URL"])
+    healthy = health_check(os.environ["SMOKEBELL_HEALTH_URL"])
+    if os.environ.get("SMOKEBELL_APP") == "claimmend":
+        return ClaimMendCollector(query, healthy, folder=Path(os.environ["SMOKEBELL_FOLDER"]))
+    return DocChaseCollector(query, healthy)
+
+
+def serve(collector: Collector) -> None:
     registry = CollectorRegistry()
-    registry.register(
-        collector(
-            database(os.environ["SMOKEBELL_DATABASE_URL"]), health_check(os.environ["SMOKEBELL_HEALTH_URL"])
-        )
-    )
+    registry.register(collector)
     _, thread = start_http_server(9300, registry=registry)
     thread.join()
 
 
 if __name__ == "__main__":
-    main()
+    serve(build())

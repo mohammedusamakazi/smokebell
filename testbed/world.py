@@ -33,6 +33,7 @@ class World(ABC):
     name: App
     database: str  # the harm checks read the results there; no alert can use it
     staff_timeout = 30.0
+    tries_again = True  # after a failed model call, without being asked
 
     def __init__(self) -> None:
         self.documents = json.loads((WORK / "documents.json").read_text(encoding="utf-8"))

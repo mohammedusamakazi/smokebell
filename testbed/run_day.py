@@ -64,6 +64,7 @@ class Result:
     inbox: dict[str, Any]
     missing_metrics: list[str]
     errors: list[str]
+    left_to_staff: int = 0  # items that an app which never tries again may leave unread
 
 
 def judge(day: HealthyDay, result: Result) -> list[str]:
@@ -79,7 +80,7 @@ def judge(day: HealthyDay, result: Result) -> list[str]:
     expected_failures = day.event.times if day.event and day.event.action == "one_model_error" else 0
     if result.model["failed_on_purpose"] != expected_failures:
         problems.append(f"{result.model['failed_on_purpose']} model errors, expected {expected_failures}")
-    if result.handled < result.sent:
+    if result.handled < result.sent - result.left_to_staff:
         problems.append(f"only {result.handled} of {result.sent} documents were handled")
     return problems
 
@@ -141,14 +142,16 @@ class Day:
 
     def _result(self) -> Result:
         items = self.office.items.values()
+        stats = httpx.get(f"{STANDIN}/control/stats").raise_for_status().json()
         return Result(
             sent=len(items),
             handled=sum(item.handled is not None for item in items),
             misread=sum(has_error(item) for item in items if item.fields is not None),
-            model=httpx.get(f"{STANDIN}/control/stats").raise_for_status().json(),
+            model=stats,
             inbox=inbox(),
             missing_metrics=[name for name in METRICS if not query(f"count({name})")],
             errors=self.office.errors,
+            left_to_staff=0 if self.office.tries_again else stats["failed_on_purpose"],
         )
 
 

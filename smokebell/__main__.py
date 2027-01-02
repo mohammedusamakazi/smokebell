@@ -6,6 +6,7 @@ import argparse
 import gzip
 import json
 import sys
+from pathlib import Path
 
 import yaml
 
@@ -88,14 +89,18 @@ def _written(catalogue: Catalogue, unseen: dict[str, str]) -> str:
 
 def _healthy_ranges() -> int:
     """The highest value of every signal over all recorded healthy days, for signals/healthy.json."""
+    return max(_healthy_range(RECORDINGS, ""), _healthy_range(RECORDINGS / "claimmend", "-claimmend"))
+
+
+def _healthy_range(folder: Path, suffix: str) -> int:
     top = {s.name: 0.0 for s in SIGNALS}
-    days = sorted(RECORDINGS.glob("H*.json.gz"))
+    days = sorted(folder.glob("H*.json.gz"))
     for path in days:
         metrics = Metrics(json.loads(gzip.decompress(path.read_bytes()))["series"])
         for name, value in highest(metrics, metrics.times[0], metrics.times[-1]).items():
             top[name] = round(max(top[name], value), 3)
     text = json.dumps({"days": [p.name.split(".")[0] for p in days], "highest": top}, indent=2)
-    (report.RESULTS.parent / "signals" / "healthy.json").write_text(text + "\n", encoding="utf-8")
+    (report.RESULTS.parent / "signals" / f"healthy{suffix}.json").write_text(text + "\n", encoding="utf-8")
     print(text)
     return 0 if len(days) == 6 else 1
 

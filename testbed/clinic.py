@@ -47,6 +47,7 @@ def drop(path: Path, text: str) -> None:
 class Clinic(World):
     name = "claimmend"
     database = "postgresql://claimmend:demo-postgres-password@localhost:55432/claimmend"  # its demo password
+    tries_again = False  # v0.1.0 leaves such a note unread, for staff to see
 
     def __init__(self) -> None:
         super().__init__()

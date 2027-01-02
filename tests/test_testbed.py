@@ -124,3 +124,13 @@ def test_silence_alone_is_not_a_pass(change, message: str) -> None:
     change(result)
     [problem] = judge(DAYS["H1"], result)
     assert message in problem
+
+
+def test_an_app_that_never_tries_again_may_lose_only_the_call_that_failed() -> None:
+    result = good(DAYS["H6"])
+    result.handled = 9
+    assert judge(DAYS["H6"], result) == ["only 9 of 10 documents were handled"]
+    result.left_to_staff = 1
+    assert judge(DAYS["H6"], result) == []
+    result.handled = 8
+    assert judge(DAYS["H6"], result) != []

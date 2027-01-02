@@ -20,6 +20,7 @@ from smokebell.exporter import ClaimMendCollector, DocChaseCollector, database
 from smokebell.harm import Item
 from testbed.clinic import Clinic
 from testbed.renamed_exporter import Renamed
+from testbed.run_day import METRICS
 from testbed.run_fault import PROBES
 
 URL = os.environ.get("SMOKEBELL_TEST_DATABASE_URL", "")
@@ -280,10 +281,16 @@ def test_claimmend_uses_the_metric_names_that_the_alerts_watch(
     propose(claims, mixed, "rejected", ASK)
     propose(claims, mixed, "pending", ASK)
     audit(claims, "intake_failed", 1)
+    claims.execute(
+        "INSERT INTO model_calls (purpose, model, input_tokens, output_tokens, latency_ms, "
+        "prompt_sha256, ok) VALUES ('read_note', 'm', 9, 25, 5000, 'x', true)"
+    )
     found = scrape(ClaimMendCollector(database(reader(claims)), lambda: True, folder=outbox))
     assert found["smokebell_oldest_waiting_job_seconds"] == pytest.approx(540, abs=5)
     assert found['smokebell_jobs{status="queued"}'] == 2
     assert found["smokebell_job_retries_total"] == 1
+    missing = [name for name in METRICS if not any(key.startswith(name) for key in found)]
+    assert not missing, "a healthy day needs all of these"
     assert found['smokebell_documents_by_decision{decision="person_agreed"}'] == 1
     assert found['smokebell_documents_by_decision{decision="person_corrected"}'] == 2
     assert found['smokebell_documents{status="needs_review"}'] == 1

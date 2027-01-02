@@ -85,6 +85,7 @@ class AppCollector(Collector):
         self._query = query
         self._app_is_up = app_is_up
         self._clock = clock
+        self._running_since: dict[tuple[int, int], float] = {}
 
     def describe(self) -> Iterable[Metric]:
         return []  # otherwise registering would already need the database
@@ -98,6 +99,13 @@ class AppCollector(Collector):
 
     @abstractmethod
     def _work(self) -> Iterator[Metric]: ...
+
+    def _oldest_running(self) -> float:
+        """The apps do not store when a job started, so remember when it was first seen running."""
+        now = self._clock()
+        seen = {(job, attempt) for job, attempt in self._query(RUNNING)}
+        self._running_since = {key: self._running_since.get(key, now) for key in seen}
+        return max((now - since for since in self._running_since.values()), default=0.0)
 
     def _model(self) -> Iterator[Metric]:
         labels = ["gen_ai_operation_name", "gen_ai_request_model"]
@@ -124,10 +132,6 @@ class AppCollector(Collector):
 
 
 class DocChaseCollector(AppCollector):
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self._running_since: dict[tuple[int, int], float] = {}
-
     def _work(self) -> Iterator[Metric]:
         rows = {status: (count, retries) for status, count, retries in self._query(JOBS)}
         jobs = GaugeMetricFamily("smokebell_jobs", "Jobs by status", labels=["status"])
@@ -187,13 +191,6 @@ class DocChaseCollector(AppCollector):
         outcome.add_metric(["person_corrected"], corrected)
         yield outcome
 
-    def _oldest_running(self) -> float:
-        """DocChase does not store when a job started, so remember when it was first seen running."""
-        now = self._clock()
-        seen = {(job, attempt) for job, attempt in self._query(RUNNING)}
-        self._running_since = {key: self._running_since.get(key, now) for key in seen}
-        return max((now - since for since in self._running_since.values()), default=0.0)
-
 
 NOTES_FAILED = "SELECT count(*) FROM audit_log WHERE event = 'intake_failed'"
 CASES = """
@@ -245,6 +242,11 @@ class ClaimMendCollector(AppCollector):
             "smokebell_oldest_waiting_job_seconds",
             "How long the oldest due job or file has waited for a worker",
             value=max([float(self._query(WAITING)[0][0]), *files]),
+        )
+        yield GaugeMetricFamily(
+            "smokebell_oldest_running_job_seconds",
+            "How long the oldest running job has been seen running",
+            value=self._oldest_running(),
         )
         received, needs_review, ready = self._query(CASES)[0]
         documents = GaugeMetricFamily("smokebell_documents", "Claims by status", labels=["status"])

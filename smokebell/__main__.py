@@ -42,6 +42,16 @@ def main(argv: list[str] | None = None) -> int:
     pages = {report.PAGE: results}
     if (report.RESULTS / "writer" / "outcome.json").exists():
         pages[report.WRITER_PAGE] = _written(catalogue, {f.id: f.name for f in held_out.unseen})
+    second = report.RESULTS / "claimmend"
+    pages[report.CLAIMMEND_PAGE] = report.render_claimmend(
+        catalogue,
+        report.read(second / "faults"),
+        report.read(second / "unseen"),
+        report.read(report.RESULTS / "faults") + report.read(report.RESULTS / "unseen"),
+        report.read(second / "proof"),
+        report.read(second / "days"),
+        {f.id: f.name for f in held_out.unseen},
+    )
     if command == "results":
         for path, content in pages.items():
             path.write_text(content, encoding="utf-8")

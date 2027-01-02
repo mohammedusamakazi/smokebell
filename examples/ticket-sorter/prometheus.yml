@@ -1,0 +1,6 @@
+global: {scrape_interval: 5s, evaluation_interval: 5s}
+rule_files: [alerts.yml]
+alerting: {alertmanagers: [{static_configs: [{targets: ["alertmanager:9093"]}]}]}
+scrape_configs:
+  - job_name: tickets
+    static_configs: [{targets: ["app:8000"]}]

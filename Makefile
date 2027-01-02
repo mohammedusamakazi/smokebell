@@ -1,5 +1,5 @@
 # Every command a contributor or CI needs.
-PY_DIRS = smokebell testbed tests demo/facts.py
+PY_DIRS = smokebell testbed own examples tests demo/facts.py
 
 .PHONY: help install lint typecheck test rules check docs freeze results healthy
 

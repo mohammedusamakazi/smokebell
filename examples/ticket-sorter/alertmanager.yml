@@ -1,0 +1,4 @@
+route: {receiver: smokebell, group_by: [alertname], group_wait: 5s, group_interval: 10s}
+receivers:
+  - name: smokebell
+    webhook_configs: [{url: "http://host.docker.internal:9402/alerts", send_resolved: true}]

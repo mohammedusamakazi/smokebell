@@ -30,6 +30,9 @@ Any system that is not our test copy, the honesty of the published results, priv
 | T12 | Runaway model cost | Three tries per gap, and an open model on the CI machine, which costs nothing per call | 3 |
 | T13 | An alert that hides other alerts | The AI can add alerts, never delete or silence them, and cannot merge | 3 |
 
+| T14 | The GitHub Action breaks a real system | It runs only in CI, or with a switch that promises a test copy; model faults reach only an app that was pointed at its proxy; it stops only containers with its label; model faults end by themselves, and the run starts a stopped container again. If the run itself is killed, that container stays stopped | 5 |
+| T15 | Commands in someone else's `smokebell.yaml` | They run as written, so the file deserves the same review as a workflow | 5 |
+
 ## Accepted limits
 - Someone with access to this repository can change the exam and its checksums together. Review of the commit is the
   protection.

@@ -1,0 +1,28 @@
+# A test copy of the example, with its own monitoring. SmokeBell runs on the machine outside these containers.
+x-outside: &outside
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  app:
+    <<: *outside
+    image: python:3.12.16-slim-trixie
+    command: ["python", "-u", "/src/app.py"]
+    volumes: [".:/src:ro"]
+    environment: {MODEL_URL: "http://host.docker.internal:9401"}  # SmokeBell, instead of the model
+    ports: ["127.0.0.1:8000:8000"]
+    labels: {smokebell.test-environment: "yes"}  # SmokeBell stops only what carries this
+
+  model:
+    image: python:3.12.16-slim-trixie
+    command: ["python", "-u", "/src/model.py"]
+    volumes: [".:/src:ro"]
+    ports: ["127.0.0.1:8001:8001"]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./alerts.yml:/etc/prometheus/alerts.yml:ro"]
+
+  alertmanager:
+    <<: *outside
+    image: prom/alertmanager:v0.35.1
+    volumes: ["./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]

@@ -1,0 +1,40 @@
+name: SmokeBell
+description: Breaks a test copy of your AI service on purpose, and checks that the right alert arrives in time.
+author: Mohammed Usama Kazi
+branding: {icon: bell, color: green}
+
+inputs:
+  config:
+    description: Your smokebell.yaml
+    default: smokebell.yaml
+  allow-missed:
+    description: Set to true to report missed alerts without failing the job
+    default: "false"
+outputs:
+  report:
+    description: Folder with report.md and report.json
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install SmokeBell
+      shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/smokebell-venv"
+        "$RUNNER_TEMP/smokebell-venv/bin/pip" install -q -r "$GITHUB_ACTION_PATH/requirements.txt"
+    - name: Break the test copy and listen
+      id: run
+      shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+        ALLOW: ${{ inputs.allow-missed }}
+        PYTHONPATH: ${{ github.action_path }}
+      run: |
+        out="$RUNNER_TEMP/smokebell-report"
+        echo "report=$out" >> "$GITHUB_OUTPUT"
+        more=(); [ "$ALLOW" != true ] || more=(--allow-missed)
+        code=0
+        "$RUNNER_TEMP/smokebell-venv/bin/python" -m own.run --config "$CONFIG" --out "$out" "${more[@]}" || code=$?
+        [ ! -f "$out/report.md" ] || cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+        exit "$code"
